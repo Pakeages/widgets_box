@@ -110,6 +110,7 @@ class DemoApp extends StatelessWidget {
           style: ButtonStyle(visualDensity: VisualDensity.standard),
         ),
         inputs: WBInputTheme(
+          allowArabicLetters: false,
           radius: 12,
           borderWidth: 1,
           filled: true,
@@ -227,13 +228,45 @@ See [configuration reference](doc/configuration.md) for all component families, 
 
 Normal `WBTextField` inputs, including names/addresses and country-dialog searches, continue accepting Arabic. Existing caller controllers and initial values are not rewritten on mount. IME composition is preserved while active and checked on commit. Supplied formatters remain installed, with the Arabic-letter guard applied last.
 
-The policy is explicit and can be disabled per instance when an application intentionally supports Unicode credentials, including existing Arabic passwords:
+`WBInputTheme.allowArabicLetters` controls these four fields application-wide. Set it in `ThemeData.extensions`, override it with a screen's `WBTheme`, or override one field. `null`/omitted means inherit; explicit `false` means block and explicit `true` means allow. The final fallback remains `false`. Direct field property > local `config` (`inputConfig` for phone) > nearest inherited `inputs` setting > default.
 
 ```dart
-WBPasswordField(allowArabicLetters: true);
-WBEmailField(allowArabicLetters: true);
-WBPhoneField(allowArabicLetters: true); // widgets_box_app_tools
+import 'package:material_ui/material_ui.dart';
+import 'package:widgets_box/widgets_box.dart';
+import 'package:widgets_box_app_tools/widgets_box_app_tools.dart';
+
+void main() => runApp(MaterialApp(
+  locale: const Locale('ar'),
+  supportedLocales: WBLocalizations.supportedLocales,
+  localizationsDelegates: WBLocalizations.delegates,
+  theme: ThemeData(extensions: const [
+    WBThemeData(inputs: WBInputTheme(
+      allowArabicLetters: false, // التطبيق كله: منع الحروف العربية.
+      radius: 12,
+    )),
+  ]),
+  home: Scaffold(body: SafeArea(child: WBTheme(
+    data: const WBThemeData(inputs: WBInputTheme(
+      allowArabicLetters: true, // هذه الشاشة: السماح، مع توريث radius = 12.
+    )),
+    child: SingleChildScrollView(child: Column(children: [
+      const WBEmailField(), // يرث السماح من الشاشة.
+      const WBPhoneField(
+        inputConfig: WBInputTheme(radius: 8), // يرث السماح أيضًا.
+      ),
+      const WBPasswordField(
+        allowArabicLetters: false, // منع لهذا الحقل فقط.
+      ),
+      WBConfirmPasswordField(
+        password: () => 'Example123', // مثال فقط؛ مرّر كلمة المرور الفعلية.
+        config: const WBInputTheme(allowArabicLetters: false),
+      ),
+    ])),
+  ))),
+));
 ```
+
+Omitting the screen policy inherits the application setting. Removing a field override restores inheritance. Scope changes affect subsequent edits without rewriting existing caller-owned values; unrelated sibling scopes are unchanged. Setting this family option does not restrict ordinary `WBTextField` names/addresses or country search. An explicit guard supplied in caller `inputFormatters` stays installed even when the inherited policy allows Arabic.
 
 For a custom input, install `const WBNoArabicLettersFormatter()` in `WBInputOptions.inputFormatters`, or call `options.withoutArabicLetters()`. These are input-edit controls, not backend validation or a change to source/controller ownership.
 

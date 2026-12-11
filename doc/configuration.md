@@ -50,6 +50,12 @@ MaterialApp(
 
 `brandColor` and `MyPage` above belong to the consuming application. Give dark mode its own ThemeData/ColorScheme. ThemeData extensions provide application defaults; `WBTheme` creates a partial subtree override. Scopes also work above MaterialApp and below a nested Flutter Theme.
 
+## Arabic-letter policy
+
+`WBInputTheme(allowArabicLetters: false)` blocks Arabic letters in email, phone, password and confirmation. `true` allows them; omitted/null inherits. Set application defaults through `WBThemeData.inputs` in `ThemeData.extensions`; use a nested `WBTheme` for a screen/section. Precedence: direct field `allowArabicLetters` > field `config.allowArabicLetters` (phone: `inputConfig`) > nearest inherited `inputs.allowArabicLetters` > false. Sparse local configs inherit this flag and explicit false overrides true.
+
+The [README example](../README.md#arabic-letter-input-policy) shows all three scopes together. Generic text inputs and country searches remain unrestricted. Updating a scope changes future edits, preserves existing controller values and does not affect siblings. Theme merges/copyWith/equality include this nullable property. Caller-installed formatters remain authoritative; allowing input does not remove an explicitly installed guard.
+
 ## Partial local inheritance
 
 ```dart

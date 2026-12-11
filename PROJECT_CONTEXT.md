@@ -8,6 +8,8 @@
 
 ## Durable decisions/preferences and their reasons
 
+- Owner 2026-12-12: Arabic-letter policy must be configurable globally, per screen and per field with sparse inheritance. API: nullable `WBInputTheme.allowArabicLetters`; nullable direct properties. Precedence: direct > local input config (phone: inputConfig) > inherited input family > false. Generic Arabic text entry and caller-owned values/formatters remain unaffected. Documentation: README Arabic-letter input policy and doc/configuration.md. Main delivery authorized; package/store/OTA publication remains prohibited.
+
 - Owner follow-up 2026-12-11: block Arabic letters in email, phone, password and confirmation input. The shared input-edit guard rejects mixed committed edits rather than silently shortening credentials; ordinary Arabic text and digits stay unaffected. Per-instance allowArabicLetters supports intentional Unicode/legacy credentials; initial/controller values remain caller-owned.
 
 - Owner 2026-12-11: breaking compatibility allowed, clean extensible structure prioritized; then approved detailed three-package design and explicitly authorized implementation, preserving capabilities and tests, WITHOUT publication.
@@ -16,6 +18,8 @@
 - Use maintained extracted material_ui/cupertino_ui entrypoints; verify optional vendor widgets against their theme/localization contracts.
 
 ## Unresolved work and next checks
+
+- 2026-12-12 inherited policy implementation verified: core53 + phone10 policy tests, core15 + optional8 configuration regressions, clean analyzer/201-file formatting and compiler-checked README example. Native configuration suite passes on Pixel 2 Android13/API33 and shared iPad iOS27: four field journeys × six policy states per device, with native keyboard-recipient input and real clipboard/Paste. First iOS report transport stalled; clean task-only restart passed with exit0 and complete report. Evidence/reproduction: doc/verification.md#inherited-arabic-letter-policy--2026-12-12 and doc/verification/input-configuration/. No package/store/OTA publication.
 
 - Owner 2026-12-11 explicitly approved comprehensive component configuration, per-instance > focused/family > inherited package > Flutter theme/defaults, partial local inheritance, tests and example, without publication. Implementation now covers named families + typed focused/optional extension registry, captured route scopes and a runnable Configuration gallery. See `doc/configuration.md`; completion evidence: 273 unit/widget tests, 22 native iOS acceptance cases, Android debug build, release web and independent core consumer passed; see `doc/verification.md`. Android runtime was occupied by separate QA, so its earlier 21-case run is historical, not a fresh config acceptance claim.
 

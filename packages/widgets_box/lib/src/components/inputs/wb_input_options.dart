@@ -1,5 +1,7 @@
 import 'wb_no_arabic_letters_formatter.dart';
 
+import 'package:widgets_box/src/foundation/theme/wb_theme.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -63,6 +65,22 @@ class WBInputOptions {
     this.onTapOutside,
     this.mouseCursor,
   });
+
+  /// Resolves the specialized-field policy: direct value, local config,
+  /// inherited input family, then blocked by default. Caller formatters remain
+  /// caller-owned, including an explicitly installed Arabic-letter guard.
+  WBInputOptions withArabicLetterPolicy(
+    BuildContext context, {
+    bool? allowArabicLetters,
+    WBInputTheme? config,
+  }) {
+    final allowed =
+        allowArabicLetters ??
+        config?.allowArabicLetters ??
+        WBTheme.of(context).inputs?.allowArabicLetters ??
+        false;
+    return allowed ? this : withoutArabicLetters();
+  }
 
   /// Appends the guard after caller formatters, preserving all native options.
   WBInputOptions withoutArabicLetters() => copyWith(

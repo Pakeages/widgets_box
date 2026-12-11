@@ -24,7 +24,7 @@ class WBPhoneField extends StatefulWidget {
     this.title,
     this.hintText,
     this.enabled = true,
-    this.allowArabicLetters = false,
+    this.allowArabicLetters,
     this.readOnly = false,
     this.onChanged,
     this.onNumberChanged,
@@ -43,7 +43,10 @@ class WBPhoneField extends StatefulWidget {
   final String initialCountryCode;
   final List<String> favoriteCountries;
   final bool enabled, readOnly;
-  final bool allowArabicLetters;
+
+  /// Direct override of inputConfig and the inherited input family.
+  /// Null inherits; the final default blocks Arabic letters.
+  final bool? allowArabicLetters;
   final ValueChanged<String>? onChanged;
   final ValueChanged<WBPhoneNumber?>? onNumberChanged;
   final ValueChanged<String>? onCountryChanged;
@@ -169,9 +172,11 @@ class _WBPhoneFieldState extends State<WBPhoneField> {
               widget.decoration,
               settings.decoration!,
             ),
-      options: widget.allowArabicLetters
-          ? widget.options
-          : widget.options.withoutArabicLetters(),
+      options: widget.options.withArabicLetterPolicy(
+        context,
+        config: widget.inputConfig,
+        allowArabicLetters: widget.allowArabicLetters,
+      ),
       maxWidth: widget.maxWidth ?? settings.maxWidth,
       controller: widget.controller,
       focusNode: widget.focusNode,

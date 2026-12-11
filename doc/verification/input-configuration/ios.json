@@ -1,0 +1,196 @@
+{
+  "nativeInputConfiguration": [
+    {
+      "platform": "ios",
+      "field": "email",
+      "policy": "default",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "email",
+      "policy": "global",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "email",
+      "policy": "screen",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "email",
+      "policy": "local",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "email",
+      "policy": "direct-block",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "email",
+      "policy": "direct-allow",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "phone",
+      "policy": "default",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "phone",
+      "policy": "global",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "phone",
+      "policy": "screen",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "phone",
+      "policy": "local",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "phone",
+      "policy": "direct-block",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "phone",
+      "policy": "direct-allow",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "password",
+      "policy": "default",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "password",
+      "policy": "global",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "password",
+      "policy": "screen",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "password",
+      "policy": "local",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "password",
+      "policy": "direct-block",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "password",
+      "policy": "direct-allow",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "confirmation",
+      "policy": "default",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "confirmation",
+      "policy": "global",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "confirmation",
+      "policy": "screen",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "confirmation",
+      "policy": "local",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "confirmation",
+      "policy": "direct-block",
+      "allowsArabicLetters": false,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    },
+    {
+      "platform": "ios",
+      "field": "confirmation",
+      "policy": "direct-allow",
+      "allowsArabicLetters": true,
+      "nativeEntryVerified": true,
+      "nativeClipboardVerified": true
+    }
+  ]
+}

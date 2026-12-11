@@ -64,3 +64,7 @@ App localization, backend password rules, authoritative prices, environment rein
 ## Country picker interoperability
 
 country_code_picker 3.4.1 still reads Flutter's old Material inherited types. app_tools contains a private theme/localization scope that bridges only this vendor widget and its captured dialog into the current material_ui host. The adapter supplies explicit semantic colors and translated country resources. Dial codes/search in this international numeric selector are LTR to preserve the leading plus; surrounding form title/errors remain in the host direction. This is not a public compatibility barrel or a dependency of the core. Remove the bridge when the upstream package migrates its inherited APIs, retaining the real-dialog regressions.
+
+## Inherited Arabic-letter policy
+
+The four specialized fields now expose nullable `allowArabicLetters`: omitted/null inherits rather than forcing a local false. Existing explicit true/false overrides retain their meaning. Configure application/screen defaults with `WBInputTheme.allowArabicLetters`; use `config` on core fields or `inputConfig` on phone for a local configuration. The final fallback is still false. If code reads a field's nullable property, resolve it against the parent configuration instead of treating null as an explicit policy. See the complete README example.

@@ -2,11 +2,15 @@ import 'wb_component_theme.dart';
 
 import 'package:material_ui/material_ui.dart';
 
-/// Styling defaults for the text-field family, resolved through
+/// Appearance and specialized input defaults for the text-field family, resolved through
 /// [WBTheme]. Null fields fall back to [WBThemeData] and
 /// then to the widget's built-in default.
 @immutable
 class WBInputTheme extends WBComponentTheme<WBInputTheme> {
+  /// Arabic-letter policy for email, phone, password and confirmation only.
+  /// Null inherits; the final fallback blocks Arabic letters. Ordinary text
+  /// fields remain unrestricted. Direct field properties override this value.
+  final bool? allowArabicLetters;
   final double? width;
   final double? height;
   final double? radius;
@@ -44,6 +48,7 @@ class WBInputTheme extends WBComponentTheme<WBInputTheme> {
   final Brightness? keyboardAppearance;
 
   const WBInputTheme({
+    this.allowArabicLetters,
     this.width,
     this.height,
     this.radius,
@@ -74,6 +79,7 @@ class WBInputTheme extends WBComponentTheme<WBInputTheme> {
   WBInputTheme merge(WBInputTheme? other) => other == null
       ? this
       : WBInputTheme(
+          allowArabicLetters: other.allowArabicLetters ?? allowArabicLetters,
           width: other.width ?? width,
           cursorWidth: other.cursorWidth ?? cursorWidth,
           cursorRadius: other.cursorRadius ?? cursorRadius,
@@ -107,6 +113,7 @@ class WBInputTheme extends WBComponentTheme<WBInputTheme> {
 
   @override
   WBInputTheme copyWith({
+    bool? allowArabicLetters,
     double? width,
     double? height,
     double? radius,
@@ -133,6 +140,7 @@ class WBInputTheme extends WBComponentTheme<WBInputTheme> {
     bool? filled,
   }) => merge(
     WBInputTheme(
+      allowArabicLetters: allowArabicLetters,
       width: width,
       height: height,
       radius: radius,
@@ -162,6 +170,7 @@ class WBInputTheme extends WBComponentTheme<WBInputTheme> {
 
   @override
   List<Object?> get values => [
+    allowArabicLetters,
     cursorWidth,
     cursorRadius,
     showCursor,

@@ -14,9 +14,9 @@ class WBPasswordField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
-  /// Opt in only when the host intentionally supports Arabic-script input
-  /// (for example, existing Unicode passwords). Defaults to blocked user edits.
-  final bool allowArabicLetters;
+  /// Overrides the local/inherited input policy. Null inherits; the final
+  /// default blocks Arabic letters. True supports intentional Unicode input.
+  final bool? allowArabicLetters;
   final bool enabled;
   final bool isRequired;
   final bool autofocus;
@@ -34,7 +34,7 @@ class WBPasswordField extends StatefulWidget {
     this.onChanged,
     this.onSubmitted,
     this.enabled = true,
-    this.allowArabicLetters = false,
+    this.allowArabicLetters,
     this.isRequired = false,
     this.autofocus = false,
     this.options = const WBInputOptions(),
@@ -67,16 +67,18 @@ class _WBPasswordFieldState extends State<WBPasswordField> {
       textDirection: TextDirection.ltr,
       keyboardType: TextInputType.visiblePassword,
       autofillHints: const [AutofillHints.password],
-      options:
-          (widget.allowArabicLetters
-                  ? widget.options
-                  : widget.options.withoutArabicLetters())
-              .copyWith(
-                obscureText: _obscured,
-                autofocus: widget.autofocus || widget.options.autofocus,
-                autocorrect: false,
-                enableSuggestions: false,
-              ),
+      options: widget.options
+          .withArabicLetterPolicy(
+            context,
+            config: widget.config,
+            allowArabicLetters: widget.allowArabicLetters,
+          )
+          .copyWith(
+            obscureText: _obscured,
+            autofocus: widget.autofocus || widget.options.autofocus,
+            autocorrect: false,
+            enableSuggestions: false,
+          ),
       suffixIcon: WBIconButton(
         label: _obscured ? strings.showPassword : strings.hidePassword,
         enabled: widget.enabled,
