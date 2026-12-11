@@ -1,3 +1,13 @@
+## 1.0.0 — local development (unpublished)
+
+- Breaking three-package workspace: UI core, optional app tools, independent read-only Shorebird adapter.
+- Remove legacy aliases and global navigation/environment/toast state; compose buttons and input variants.
+- Explicit content/error/retry/refresh states and safe Skeletonizer presentation.
+- Package-owned EN/AR localization and independent validation issues/messages; strict explicit formatting.
+- Preserve cached/SVG/file images, Lottie, phone country selection and native metadata via optional adapters.
+- Add lifecycle, concurrency, parsing, RTL, accessibility and isolated-consumer regression checks; migrate existing tests and gallery.
+- See doc/migration.md for all replacement APIs and deliberate behavior corrections. No publication performed.
+
 ## 0.2.2
 
 - Accept current package_info_plus releases as well as existing supported releases; the shared app version widget still uses the same PackageInfo.fromPlatform API. This permits hosts to resolve current native plugins without overriding win32.

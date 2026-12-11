@@ -1,0 +1,16 @@
+{
+  "nativeMetadata": {
+    "platform": "ios",
+    "package": "com.example.example",
+    "version": "1.0.0",
+    "build": "1"
+  },
+  "nativeMedia": {
+    "rasterNetworkRequests": 1,
+    "diskCacheReused": true,
+    "localFile": true,
+    "svg": true,
+    "lottie": true
+  },
+  "unregisteredUriHandled": true
+}

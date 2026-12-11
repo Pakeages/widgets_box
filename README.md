@@ -1,257 +1,236 @@
-<p align="center">
-  <img src="doc/cover.png" alt="Widgets Box — a theme-aware Flutter UI framework" width="100%">
-</p>
+# Widgets Box
 
-<h1 align="center">widgets_box</h1>
+A Flutter component workspace with explicit view-state contracts and optional platform integrations. The 1.0 restructuring is development work; these package versions have not been published.
 
-<p align="center">
-  <b>One theme-aware component system for every Flutter app you ship.</b><br>
-  Screens, cards, fields, buttons, status &amp; app-infrastructure widgets — styled once, consistent everywhere.
-</p>
+| Package | Responsibility | Optional native integrations |
+| --- | --- | --- |
+| [widgets_box](packages/widgets_box) | Theme, components, localization, validation, formatting, content states | None |
+| [widgets_box_app_tools](packages/widgets_box_app_tools) | Scoped environment selection, app metadata, restart, cached/SVG images, Lottie, phone input | Package metadata, images, URL launching |
+| [widgets_box_shorebird](packages/widgets_box_shorebird) | Read/display the installed patch number | Shorebird, independently optional |
 
-<p align="center">
-  <a href="https://pub.dev/packages/widgets_box"><img src="https://img.shields.io/pub/v/widgets_box?logo=dart&label=pub&color=2563EB" alt="pub version"></a>
-  <a href="https://pub.dev/packages/widgets_box/score"><img src="https://img.shields.io/pub/points/widgets_box?color=2563EB" alt="pub points"></a>
-  <a href="https://pub.dev/packages/widgets_box"><img src="https://img.shields.io/pub/likes/widgets_box?color=2563EB" alt="pub likes"></a>
-  <a href="https://github.com/abdelrahmanghanem/widgets_box/blob/main/LICENSE"><img src="https://img.shields.io/github/license/abdelrahmanghanem/widgets_box?color=2563EB" alt="License"></a>
-  <a href="https://github.com/abdelrahmanghanem/widgets_box/stargazers"><img src="https://img.shields.io/github/stars/abdelrahmanghanem/widgets_box?style=flat&logo=github&color=2563EB" alt="Repo stars"></a>
-</p>
+The core does not depend on a state manager, router, DI container, company brand, `smart_localize`, or either optional package. Flutter Material/Cupertino use their maintained extracted packages. Tested toolchain: Flutter 3.50.1, Dart 3.14.0; the package minimums intentionally match the verified toolchain.
 
----
+## Local development
 
-## Why widgets_box?
-
-Every app re-implements the same building blocks — a loading/empty/content screen, a status pill, a labelled text field, a themed button — and they drift apart. `widgets_box` is the **single source of those blocks**:
-
-- 🎨 **Theme-aware** — every widget reads your `ThemeData` first, so it matches your brand with zero configuration.
-- ⚙️ **Fully configurable** — set package-wide defaults once with `WidgetsBoxConfig`, override per-instance anywhere.
-- 🧩 **20+ widgets** — screens, cards, list rows, status badges, detail rows, section headers, inputs, buttons, images, toasts.
-- 🛠️ **App infrastructure** — a debug-only backend **environment switcher**, in-process **app restart**, **"Powered by"** and **app/Shorebird version** widgets.
-- 🔤 **`WB`-prefixed API** — type `WB` and autocomplete surfaces the whole library. Old names still work via deprecated aliases.
-- 🌍 **Localized** — ships English + Arabic strings out of the box via `smart_localize`.
-
-<br>
-
-<p align="center">
-  <img src="doc/gallery.png" alt="Widgets Box component gallery" width="100%">
-</p>
-
-<br>
-
-## Table of Contents
-
-- [Installation](#installation)
-- [Styling precedence](#styling-precedence)
-- [Screens &amp; state](#screens--state)
-- [Cards &amp; content](#cards--content)
-- [Status &amp; tags](#status--tags)
-- [Inputs](#inputs)
-- [Buttons](#buttons)
-- [Images](#images)
-- [App infrastructure](#app-infrastructure)
-- [Functions &amp; extensions](#functions--extensions)
-- [Migrating to the `WB` names](#migrating-to-the-wb-names)
-- [Contributing](#contributing)
-- [License](#license)
-
-## Installation
-
-```yaml
-dependencies:
-  widgets_box: ^0.2.0
+```sh
+flutter pub get
+dart format --output=none --set-exit-if-changed packages integration_test
+flutter analyze --no-pub
 ```
 
+Run tests **from each owning package**, so Flutter bundles its dependency assets:
+
+```sh
+cd packages/widgets_box && flutter test --no-pub
+cd ../widgets_box_app_tools && flutter test --no-pub
+cd ../widgets_box_shorebird && flutter test --no-pub
+cd ../widgets_box/example && flutter test --no-pub
+```
+
+From the workspace root, `python3 tool/verify_core_consumer.py` resolves and compiles an independent core-only app outside the workspace and rejects optional dependency leakage. Pass `--flutter /absolute/path/to/flutter` when multiple SDKs are installed.
+
+Run the gallery from `packages/widgets_box/example` using your chosen device, or `flutter run -d web-server --web-port 7351` without automatically opening a browser. It includes Arabic/English and explicitly labelled light/dark modes, component interactions, content states and optional tools. URL query parameters `locale=ar&theme=dark&section=1&state=2&scale=1.6` permit reproducible previews; the scale override is a gallery inspection aid only.
+
+## Native acceptance tests
+
+From `packages/widgets_box/example`, use an available existing emulator/simulator ID from `flutter devices`:
+
+```sh
+WIDGETS_BOX_QA_OUTPUT=/tmp/widgets-box-native-results flutter drive \
+  --driver=test_driver/native_driver.dart \
+  --target=integration_test/native_acceptance_test.dart \
+  -d DEVICE_ID --no-pub
+```
+
+The suite covers 22 native journeys per platform, including EN/AR and light/dark combinations. The driver saves actual app screenshots and plugin-result JSON. Network/cache tests use an app-local loopback server and temporary sandbox files; no remote service, purchase, store action or patch update is involved. The example uses the Flutter 3.50.1 Android template toolchain (Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, Java 17), and iOS 15+ with UIScene support. Native deployment settings belong to the example, not imposed by the core UI package.
+
+## Core setup
+
 ```dart
+MaterialApp(
+  supportedLocales: WBLocalizations.supportedLocales,
+  localizationsDelegates: WBLocalizations.delegates,
+  theme: ThemeData(extensions: const [
+    WBThemeData(buttons: WBButtonTheme(radius: 12)),
+  ]),
+  home: WBToastHost(child: MyScreen()),
+);
+```
+
+Use `WBTheme(data: ..., child: ...)` to override a subtree; omitted fields inherit from its parent, including family fields and tokens. Resolution is local component override → component family → inherited package settings/explicit tokens → Flutter theme → built-in fallbacks. Spacing uses `WBTokens`; hosts retain their platform typography and brand. Nullable style properties fall back to Flutter's own component theme.
+
+```dart
+WBButton(label: 'Save', onPressed: save); // Future callbacks suppress duplicate activation.
+WBEmailField(validator: WBValidationMessages(WBLocalizations.of(context))
+    .validator(WBValidators.email));
+WBStateView<List<Item>>(
+  state: viewState,
+  onRetry: retry,
+  builder: (context, items) => MyList(items),
+);
+```
+
+Strings above illustrate caller-owned copy; real apps supply their own localized strings. Library-owned EN/AR messages use a `WBLocalizationsDelegate(messageMapper: ...)` override with snake_case resource keys. The default supported locale list is EN/AR; absent/unsupported locales use English fallback without mutating any global locale.
+
+## Complete configuration example
+
+The following complete `main.dart` demonstrates application defaults, a partial screen override, and per-component overrides. It uses the current extracted `material_ui` entrypoint. Example application text is Arabic; connect those labels to your own localization resources in a production app.
+
+أولوية الإعدادات من الأعلى إلى الأقل:
+
+1. إعداد العنصر نفسه، بما فيه `config` / `configuration` والخصائص المباشرة.
+2. إعداد عائلة المكوّن أو نوعه.
+3. إعدادات الباكيج وtokens الموروثة من النطاق الأب.
+4. ثيم Flutter، ثم القيم الافتراضية للمكوّن.
+
+`WBTheme` يغيّر القيم المذكورة فقط داخل الشاشة أو الجزء المحاط به؛ بقية القيم تُورث من الأب. النطاقات المجاورة لا تتأثر.
+
+```dart
+import 'package:material_ui/material_ui.dart';
 import 'package:widgets_box/widgets_box.dart';
-```
 
-Optionally wrap your app in a `WidgetsBoxConfigProvider` (see [Styling precedence](#styling-precedence)) to set package-wide defaults. Everything else works straight from your `Theme`.
+void main() => runApp(const DemoApp());
 
-## Styling precedence
+class DemoApp extends StatelessWidget {
+  const DemoApp({super.key});
 
-Every visual value resolves top-down, so an app **themes once** and overrides only where it needs to. A `null` at any layer simply falls through to the layer below.
-
-<p align="center">
-  <img src="doc/styling.png" alt="Styling precedence: Flutter Theme → WidgetsBoxConfig → constructor params" width="100%">
-</p>
-
-Wrap the app in a `WidgetsBoxConfigProvider` to set package-wide defaults (card radius/padding, field borders, button sizing, toast colors); anything left unset falls back to your Flutter `Theme`.
-
-```dart
-WidgetsBoxConfigProvider(
-  config: const WidgetsBoxConfig(
-    cardConfig: WBCardConfig(radius: 16, padding: EdgeInsets.all(16)),
-    buttonConfig: ButtonConfig(radius: 8, height: 44),
-  ),
-  child: const MyApp(),
-);
-```
-
-## Screens & state
-
-`WBScreen` wires loading, empty and content states together with pull-to-refresh in one place.
-
-```dart
-WBScreen(
-  isLoading: state.isLoading,
-  isEmpty: state.items.isEmpty,
-  onRefresh: () => controller.reload(),
-  emptyWidget: WBEmptyState(
-    title: 'No orders yet',
-    subtitle: 'Pull to refresh or try again.',
-    onRetry: controller.reload, // localized "Retry" (en/ar) by default
-  ),
-  builder: (context) => OrdersList(items: state.items),
-);
-```
-
-```dart
-const WBLoading();                                 // themed loading indicator
-WBEmptyState(subtitle: 'Nothing here').toSliver(); // drop into a CustomScrollView
-```
-
-## Cards & content
-
-```dart
-WBCard(
-  onTap: openInvoice,
-  child: Column(
-    children: [
-      WBSectionHeader(title: 'Invoice #10428', actionLabel: 'View', onAction: openInvoice),
-      WBDetailRow(label: 'Supplier', value: 'Nile Vet Supplies'),
-      WBDetailRow.money(label: 'Total', value: 12500, total: true),
+  ThemeData _theme(Brightness brightness) => ThemeData(
+    colorScheme: ColorScheme.fromSeed(
+      seedColor: const Color(0xFF2459C4),
+      brightness: brightness,
+    ),
+    extensions: const [
+      // 1) إعدادات التطبيق كله.
+      WBThemeData(
+        tokens: WBTokens(gap: 12),
+        buttons: WBButtonTheme(
+          height: 48,
+          radius: 18,
+          contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          style: ButtonStyle(visualDensity: VisualDensity.standard),
+        ),
+        inputs: WBInputTheme(
+          radius: 12,
+          borderWidth: 1,
+          filled: true,
+          contentPadding: EdgeInsets.all(14),
+        ),
+        cards: WBCardTheme(radius: 16, padding: EdgeInsets.all(16)),
+        toasts: WBToastTheme(duration: Duration(seconds: 4)),
+        components: [
+          WBStatusBadgeTheme(radius: 10, showBorder: true),
+          WBSheetTheme(radius: 24),
+        ],
+      ),
     ],
-  ),
-);
+  );
 
-// Image-led card
-WBCard.media(
-  image: WBCachedImage(imageUrl: product.image),
-  child: Text(product.name),
-);
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    locale: const Locale('ar'),
+    supportedLocales: WBLocalizations.supportedLocales,
+    localizationsDelegates: WBLocalizations.delegates,
+    theme: _theme(Brightness.light),
+    darkTheme: _theme(Brightness.dark),
+    themeMode: ThemeMode.system,
+    home: const WBToastHost(child: SettingsScreen()),
+  );
+}
+
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const WBTheme(
+    // 2) نغيّر جزءًا فقط لهذه الشاشة؛ الباقي يُورث من التطبيق.
+    data: WBThemeData(
+      buttons: WBButtonTheme(height: 56),
+      inputs: WBInputTheme(borderWidth: 2),
+      components: [WBStatusBadgeTheme(leadingDot: true)],
+    ),
+    child: _SettingsContent(),
+  );
+}
+
+class _SettingsContent extends StatelessWidget {
+  const _SettingsContent();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('الإعدادات')),
+    body: SingleChildScrollView(
+      padding: WBTheme.of(context).tokens.cardPadding,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const WBCard(child: Text('مثال على توريث الإعدادات')),
+          const WBGap.md(),
+
+          // يرث: height=56 من الشاشة، وradius=18 من التطبيق.
+          WBButton(
+            label: 'زر بإعدادات الشاشة',
+            onPressed: () => WBToast.success(context, 'تم الضغط على الزر'),
+          ),
+          const WBGap.md(),
+
+          // 3) تخصيص هذا العنصر فقط؛ بقية إعداداته تظل موروثة.
+          WBButton(
+            label: 'زر بتخصيص محلي',
+            radius: 4,
+            config: const WBButtonTheme(height: 60),
+            onPressed: () => WBToast.success(context, 'تم الضغط على الزر المخصّص'),
+          ),
+          const WBGap.md(),
+
+          // radius=12 وpadding=14 من التطبيق، وborderWidth=2 من الشاشة.
+          const WBEmailField(title: 'البريد الإلكتروني'),
+          const WBGap.md(),
+
+          // نغيّر filled وحدها لهذا الحقل؛ بقية إعداداته تظل موروثة.
+          const WBEmailField(
+            title: 'حقل دون تعبئة',
+            config: WBInputTheme(filled: false),
+          ),
+          const WBGap.md(),
+
+          // radius=10 من التطبيق، والنقطة من الشاشة، وإلغاء الحد محليًا.
+          const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: WBStatusBadge(label: 'نشط', showBorder: false),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 ```
 
-## Status & tags
+| العنصر | إعداد التطبيق | تخصيص الشاشة | النتيجة بعد التخصيص المحلي |
+| --- | --- | --- | --- |
+| الزر الأول | ارتفاع 48، نصف قطر 18 | ارتفاع 56 | ارتفاع أدنى 56، نصف قطر 18 |
+| الزر الثاني | نفس إعدادات الأزرار | ارتفاع 56 | ارتفاع أدنى 60، نصف قطر 4؛ بقية القيم موروثة |
+| حقل البريد | نصف قطر 12، حد 1، padding 14، تعبئة | حد 2 | نصف قطر 12، حد 2، padding 14، بتعبئة |
+| الحقل الثاني | نفس إعدادات الحقول | حد 2 | نفس الإعدادات، دون تعبئة بسبب `filled: false` |
+| شارة الحالة | نصف قطر 10، حد ظاهر | إضافة نقطة | نصف قطر 10، نقطة ظاهرة، دون حد بسبب `showBorder: false` |
 
-`WBStatusBadge` resolves its color from an explicit `color`, a hex string (`#2E7D4F`), or a semantic name (`success`, `danger`, `warning`, `info`, `primary`, `gray`).
+- اكتب القيم التي تريد تغييرها فقط. `null` تعني التوريث، أما `false` و`0` و`EdgeInsets.zero` فهي قيم صريحة.
+- ضع المحتوى في Widget تحت `WBTheme`، مثل `_SettingsContent`، حتى يرى الـ`context` إعدادات الشاشة عند فتح sheet أو إظهار toast.
+- يمكن تغليف جزء من الشاشة بدل الشاشة كلها بنفس الطريقة. وتظل الإعدادات الأخرى والصفحات المجاورة كما هي.
+- لدمج كائنات الإعدادات يدويًا استخدم `WBThemeData.merge`. أما `copyWith` في الجذر فيستبدل الحقول العليا التي تمررها.
+- الـdialogs والـsheets تلتقط إعدادات نطاق الاستدعاء عند فتحها؛ افتحها مجددًا لالتقاط تغييرات لاحقة. الـtoast يحل إعداداته لكل استدعاء.
 
-```dart
-WBStatusBadge(label: 'Active',  colorValue: 'success');
-WBStatusBadge(label: 'Overdue', colorValue: 'danger', icon: Icons.warning);
-WBStatusBadge(label: 'Draft',   colorValue: '#2563EB', outlined: true);
+See [configuration reference](doc/configuration.md) for all component families, optional adapter themes, native-style merging and scope behavior. The interactive **Configuration / الإعدادات** gallery tab shows live parent changes while an instance override remains unchanged.
 
-WBTag(text: 'New', backgroundColor: Colors.blue, textColor: Colors.white);
-```
+## Contracts
 
-## Inputs
+- Loading skeletons take an explicit safe `skeletonWidget`; they block pointer, focus and content semantics. The library never manufactures domain data.
+- Refresh retains content and widget state, and exposes progress/failure separately. To opt into pull-to-refresh, pass `onRefresh` and `refreshScrollOwnership: WBRefreshScrollOwnership.child`; the builder owns a vertical Scrollable with `AlwaysScrollableScrollPhysics`. There is no invisible nested scroll view.
+- Validators return `WBValidationIssue`, independently of messages. `required` accepts `"0"`; `nonZero` is a separate numeric rule. Password policy is explicitly configurable and whitespace is preserved.
+- Date/number formatting uses explicit locale. Initialize date symbols with `await WBDateFormatter.initializeLocale('ar')`. Parsing is strict and errors are explicit; clock-relative labels require a reference date. Calendar day arithmetic avoids elapsed-hour DST errors.
+- Text fields do not dispose caller controllers/focus nodes. Less frequent native options live in `WBInputOptions`. Input direction and surrounding labels/errors remain independent.
+- `WBImage` takes an ImageProvider or widget; cached, file, SVG and Lottie implementations are optional adapters or caller-supplied children.
+- `WBToastHost` owns its visible toast and timers. It must be below MaterialApp and above pages; no global context is retained. The host may supply a custom animation transition; reduced motion disables transition duration.
 
-`WBTextField` ships with typed factories that pre-wire keyboard, validation and affordances.
+See the [complete configuration guide and coverage matrix](doc/configuration.md) and the runnable **Configuration** gallery tab.
 
-```dart
-WBTextField(title: 'Username', hintText: 'Enter username', controller: nameCtrl);
-
-WBTextField.email(title: 'Email', controller: emailCtrl);
-WBTextField.password(title: 'Password', controller: passCtrl);   // built-in show/hide
-WBTextField.number(title: 'Quantity', controller: qtyCtrl);      // decimal keyboard
-WBTextField.phone(title: 'Phone', initialCountryCode: '+20');    // country-code picker
-```
-
-## Buttons
-
-```dart
-WBButton(label: 'Save changes', onPressed: save);                    // primary
-WBButton(label: 'Cancel', type: WBButtonType.secondary, onPressed: pop);
-WBButton(label: 'Skip', type: WBButtonType.tertiary, onPressed: skip);
-
-WBButton.icon(
-  label: 'Continue',
-  icon: Icons.arrow_forward,
-  iconType: IconType.icon,
-  isIconEnd: true,
-  onPressed: next,
-);
-```
-
-Colors follow `Theme.primaryColor` with a white foreground by default; pass `backgroundColor`/`labelColor` to override per-instance.
-
-## Images
-
-```dart
-WBCachedImage(imageUrl: user.avatar, height: 120, fallback: const Icon(Icons.person));
-WBUserImage(photo: user.avatar, displayName: user.name); // avatar, or initials fallback
-```
-
-`WBCachedImage` handles network / SVG / asset / file sources, fades in, and degrades to a fallback on error.
-
-## App infrastructure
-
-**Debug environment switcher** — repoint the API base URL at runtime without a rebuild. Inert in release builds, so a shipped app always boots into production.
-
-```dart
-// main.dart — before your DI/Dio is constructed
-const production = WBAppEnvironment(name: 'prod', label: 'Production', baseUrl: prodUrl);
-
-WBEnvironmentManager.init(
-  WBEnvironmentConfig(
-    environments: const [
-      production,
-      WBAppEnvironment(name: 'staging', label: 'Staging', baseUrl: stagingUrl),
-    ],
-    defaultEnvironment: production,
-    persist: (env) => prefs.setString('env', env.name),
-    read: () => prefs.getString('env'),
-    onReinitialize: resetDependencies,
-  ),
-);
-WBEnvironmentManager.loadPersisted();
-
-runApp(const WBAppRestarter(child: MyApp())); // enables in-process restart
-```
-
-```dart
-final baseUrl = WBEnvironmentManager.baseUrl; // always production in release builds
-WBEnvironmentSwitcher.show(context);          // debug-only bottom sheet to pick an environment
-```
-
-**Branding & version** — drop-in footer widgets:
-
-```dart
-const WBPoweredBy();   // "Powered by …" mark
-const WBAppVersion();  // app version + Shorebird patch number
-```
-
-## Functions & extensions
-
-```dart
-showToastSuccess(msg: 'Saved');
-showToastError(msg: 'Something went wrong');
-
-HexColor('#2563EB');                 // safe hex → Color (falls back to opaque white)
-
-context.isArabic;  context.isDark;   // BuildContext helpers
-context.bodySmall; context.titleLarge;
-```
-
-## Migrating to the `WB` names
-
-The public widgets were rebranded with a consistent `WB` prefix. The previous names keep working through `@Deprecated` typedefs, so you can migrate incrementally:
-
-| Old name | New name | Old name | New name |
-|---|---|---|---|
-| `MainButton` | `WBButton` | `SmartScreen` | `WBScreen` |
-| `MainTextField` | `WBTextField` | `SmartEmptyWidget` | `WBEmptyState` |
-| `SmartLoadingWidget` | `WBLoading` | `SmartCachedImages` | `WBCachedImage` |
-| `SmartUserImage` | `WBUserImage` | `SmartTagWidget` | `WBTag` |
-| `StatusWidget` | `WBStatus` | `SmartStatusWidget` | `WBPositionedStatus` |
-
-## Contributing
-
-Feel free to contribute. Found a bug or want a feature? Open an [issue](https://github.com/abdelrahmanghanem/widgets_box/issues). Fixed something? Send a [pull request](https://github.com/abdelrahmanghanem/widgets_box/pulls).
-
-<a href="https://github.com/abdelrahmanghanem/widgets_box/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=abdelrahmanghanem/widgets_box" alt="Contributors">
-</a>
-
-## License
-
-Released under the [MIT License](LICENSE).
+See [migration](doc/migration.md), [architecture](doc/architecture-proposal.md) and [implementation evidence](doc/verification.md). This workspace has no publishing job.

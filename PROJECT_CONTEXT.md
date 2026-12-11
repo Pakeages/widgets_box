@@ -1,0 +1,37 @@
+# Widgets Box — Project Context
+
+## Project map and authoritative references
+
+- Canonical repository: https://github.com/Pakeages/widgets_box . Local root: `/Users/abdelrahman/code/companies/packages/widgets_box`.
+- Pub workspace: `packages/widgets_box` (UI core), `packages/widgets_box_app_tools` (optional platform adapters), `packages/widgets_box_shorebird` (read-only patch adapter), core example/gallery, isolated consumer fixture.
+- Approved design: [doc/architecture-proposal.md](doc/architecture-proposal.md); execution/checkpoints: [docs/superpowers/plans/2026-12-11-widgets-box-v1.md](docs/superpowers/plans/2026-12-11-widgets-box-v1.md); API mapping: [doc/migration.md](doc/migration.md).
+
+## Durable decisions/preferences and their reasons
+
+- Owner 2026-12-11: breaking compatibility allowed, clean extensible structure prioritized; then approved detailed three-package design and explicitly authorized implementation, preserving capabilities and tests, WITHOUT publication.
+- Legacy aliases/global manager/toast contexts/navigation facade removed. Consuming-app migration is separately scoped and not performed.
+- Minimums match verified installed toolchain: Flutter 3.50.1 / Dart 3.14.0. Explicit binary `/Users/abdelrahman/development/flutter-3.50.1/bin/flutter`; default PATH Flutter 3.47.7 is older and cannot resolve this workspace.
+- Use maintained extracted material_ui/cupertino_ui entrypoints; verify optional vendor widgets against their theme/localization contracts.
+
+## Unresolved work and next checks
+
+- Owner 2026-12-11 explicitly approved comprehensive component configuration, per-instance > focused/family > inherited package > Flutter theme/defaults, partial local inheritance, tests and example, without publication. Implementation now covers named families + typed focused/optional extension registry, captured route scopes and a runnable Configuration gallery. See `doc/configuration.md`; completion evidence: 273 unit/widget tests, 22 native iOS acceptance cases, Android debug build, release web and independent core consumer passed; see `doc/verification.md`. Android runtime was occupied by separate QA, so its earlier 21-case run is historical, not a fresh config acceptance claim.
+
+- Approved local implementation complete; see [doc/verification.md](doc/verification.md) for coverage and evidence, [doc/migration.md](doc/migration.md) for breaking API mapping.
+- Historical pre-configuration native checkpoint, owner-authorized without publication. Completed: 21/21 acceptance scenarios on shared Pixel 2 API33 and 21/21 on shared iPad Pro iOS27. Evidence: `doc/verification/native/`; native logs: `/tmp/widgets-box-native-20261211/`. iPhone was occupied by unrelated QA and was not part of the completed run.
+- Next separately scoped work is consumer migration or publication ONLY if the owner requests it. External Git consumers need the documented core dependency override until package-registry versions exist.
+- Private phone vendor theme/localization bridge is required by country_code_picker 3.4.1. Its numeric selector stays LTR with translated country names, while main field labels/errors remain ambient. Remove the bridge only after upstream migration and rerun real-dialog tests.
+- Baseline b63e6c5. Owner 2026-12-11 authorized committing/pushing the completed restructuring/configuration and full README example to GitHub main; package/store/OTA publication remains prohibited. Preexisting example changes saved before migration in `/tmp/widgets-box-refactor-20261211/original`; generated changes from current dependencies reviewed, old example lock superseded by shared workspace lock.
+- 2026-12-11 GitHub API verified old abdelrahmanghanem/ui_widgets and canonical Pakeages/widgets_box resolve to the same repository ID 1002318942. Origin now uses git@github.com:Pakeages/widgets_box.git; default branch main.
+
+## Verification/publication limits
+
+- 2026-12-11 local evidence: **273 distinct unit/widget tests pass** (core85 + app_tools36 + Shorebird6 + gallery146), clean workspace analyzer, 194 formatted Dart files unchanged, clean diff whitespace check.
+- Release web gallery and independently resolved/analyzed/compiled core-only consumer passed. Core tests run with TZ=America/New_York. Test each owning package so Flutter includes dependency assets.
+- Actual headless Chrome previews inspected in EN/AR, light/dark, narrow/enlarged, error/loading, opened sheet/input and country dialog; no app console/page errors observed in checked flows. Only task-owned processes/profiles used.
+- Native debug builds and real metadata/cache/sandbox file/SVG/Lottie/URI failure handling passed on emulator/simulator; see verification report. Example toolchain migrated to current Flutter template and iOS15/UIScene. Physical devices, installed Shorebird-engine patches and remote CI remain unverified. Native toast visibility uses a test-only longer theme duration to tolerate host scheduling stalls; expiration/disposal remain covered by widget tests. No performance claim. Documentation distinguishes representative accessibility checks from complete certification.
+- Owner 2026-12-11 authorized Git delivery of this reviewed tree to main, including the complete README example. Delivery evidence is the main branch history; publication remains a separate explicit owner action. No package publication, store/OTA release or consuming-app migration is authorized. Latest configuration API and scope/snapshot rules: `doc/configuration.md`. Explicit publication hold persists.
+
+## Historical sources when useful
+
+- Earlier README/CHANGELOG test claims are historical. Use doc/verification.md and current final logs for implementation evidence.

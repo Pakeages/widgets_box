@@ -1,0 +1,26 @@
+name: widgets_box
+description: Themeable Flutter components and explicit view-state contracts.
+version: 1.0.0
+repository: https://github.com/Pakeages/widgets_box
+resolution: workspace
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.1'
+dependencies:
+  characters: ^1.4.1
+  material_ui: ^1.13.0
+  cupertino_ui: ^1.1.8
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
+  skeletonizer: ^3.0.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/

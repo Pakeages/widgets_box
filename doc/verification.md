@@ -1,0 +1,122 @@
+# Widgets Box 1.0 — local verification
+
+Date: 2026-12-11. Scope: approved three-package restructuring, intentionally breaking API, no publication. Baseline commit: `b63e6c5260062123573c254e2992e0988f91b327` (0.2.2). Initial checkpoints below were local and uncommitted. The owner subsequently authorized Git delivery to main; see the delivery checkpoint at the end. No consuming app was migrated.
+
+## Result — original restructure checkpoint, before configuration follow-up
+
+**210 distinct tests passed** under Flutter 3.50.1 / Dart 3.14.0. Counts below are disjoint final package runs; targeted runs and the historical baseline are not added again.
+
+| Owning package | Final tests | Evidence |
+| --- | ---: | --- |
+| widgets_box | 36 | `/tmp/widgets-box-refactor-20261211/verified-core-final.log`; `TZ=America/New_York` |
+| widgets_box_app_tools | 28 | `/tmp/widgets-box-refactor-20261211/verified-app-tools.log` |
+| widgets_box_shorebird | 4 | `/tmp/widgets-box-refactor-20261211/verified-shorebird.log` |
+| widgets_box/example | 142 | `/tmp/widgets-box-refactor-20261211/verified-gallery.log`; includes migrated regression tests, gallery journey and 4 accessibility checks |
+
+- Workspace `flutter analyze --no-pub`: **No issues found**, `final-analyze.log`.
+- `dart format --output=none --set-exit-if-changed packages integration_test`: **129 files, 0 changes**. `git diff --check`: clean.
+- Gallery `flutter build web --release --no-pub`: passed, `verified-release.log`.
+- `python3 tool/verify_core_consumer.py --flutter /Users/abdelrahman/development/flutter-3.50.1/bin/flutter --output /tmp/widgets-box-refactor-20261211/core-consumer`: separate dependency resolution, analysis and release web compilation passed, `verified-isolation.log`.
+- Independent consumer rejects leakage of Shorebird, app metadata, cached images, country/phone integration, SVG/Lottie, URL launching, optional packages and smart_localize. Root workspace resolution alone was not used as proof of isolation.
+- All original 15 regression test files retained and migrated, under `packages/widgets_box/example/test/regression`; stronger validation assertions replace type-only assertions. A shared test source avoids duplicate metadata fakes.
+
+## Coverage and important corrections
+
+| Area / invariant | Status and evidence | Limits |
+| --- | --- | --- |
+| Package direction / curated exports | Verified local source review + independent consumer build | Registry packages are not published |
+| Native input ownership | Verified replacement/programmatic controllers/focus, disposal, clipboard, visibility toggling, input options | Native focus/entry exercised on emulator/simulator; real IME/autocorrection not certified |
+| PIN privacy, required dropdown | Confirmed old behavior failures; regressions now green | No native screen reader session |
+| State loading/empty/error/retry/refresh | Verified pointer/focus/semantics exclusions, retained content and child State across refresh; explicit scrolling contract | Host API/state-management wiring remains external |
+| Skeleton theme and reduced motion | Confirmed default old-theme white bones; explicit semantic effect colors and static SolidColorEffect with reduced motion verified | Preview uses safe synthetic display content only |
+| Validation and formatting | Verified exact rules, finite numbers, strict parsing, explicit locale/reference/timezone, DST calendar math; amount follows widget locale | No host money or authentication rules invented |
+| Localization | EN/AR resources and overrides verified; other host locales load English message fallback without delegate warnings | No translated resource claim beyond EN/AR |
+| Environment transitions | Verified failed persistence retains original, shared lock covers post-commit callback/reentrant calls, unmount error guard | Callback failure after commit retains selected target; host owns recovery of arbitrary effects |
+| Country picker | Real dialog opens/searches/selects/reopens/dismisses in EN/AR dark; dial and option contrast measured >=4.5:1; signed codes/search LTR with surrounding labels/errors ambient RTL | Private vendor-theme bridge required until upstream adopts extracted Material inherited types |
+| Toast lifecycle / button state | Replacement/disposal timers, unique button semantics and busy normal/gradient indicator contrast >=3:1 verified | No performance or conversion claim |
+| App metadata and patch source | Injection/error/disposal/source replacement tested; web metadata displayed in gallery | Native installed metadata and unavailable standard-Flutter patch fallback verified below; installed Shorebird-engine patch not exercised |
+| Media / attribution | Raster/SVG/file dispatch, fallbacks, caller identity/action, reduced-motion animation adapter tested | Loopback native downloads/disk cache/sandbox file/SVG/Lottie verified below; external TLS and hardware file permissions not exercised |
+| Accessibility | Flutter text-contrast and iOS 44px target guideline tests on representative component gallery in EN/AR and both themes passed | This is representative coverage, not certification of every arbitrary customization |
+
+## Rendered local evidence
+
+Actual Flutter gallery rendered using task-owned headless Chrome profiles, not reconstructed HTML. Inspected EN/AR, labelled light/dark, 390px mobile, 320px with 1.6 text scale, content/error/loading, optional tools, open sheet and entered email. Country dialog was opened/searched separately. No app page/console errors were observed in these checked flows. Flutter hot restarts/recompiles were executed on the task's web-server session; DevTools client-disconnect diagnostics are not app exceptions.
+
+Images in [verification/](verification/) are **local development previews**, not deployed or store evidence. Larger/enlarged views intentionally scroll; screenshots are not shrunk to hide content.
+
+## Review and remaining verification boundaries
+
+Independent source review covered ownership/lifecycle, state retention, contracts, dependency direction and failure paths. Its confirmed P2 findings (PIN obscuring, required dropdown, environment callback concurrency, busy gradient indicator visibility) were fixed with failing-then-passing regressions. Browser inspection additionally caught duplicate button roles and vendor theme/dial direction issues; those were corrected and rechecked. No P1/P2 remains open within that reviewed scope.
+
+Native Android/iOS debug builds and representative real plugin execution on emulator/simulator are covered below. Physical devices, actual installed Shorebird-engine updates, remote CI and package-registry publication were **not run**. The workflow is configured but has no remote run evidence and no publishing job. No full performance/security certification is claimed.
+
+Preexisting example generated edits were snapshotted before migration. Native generated plugin changes from dependency updates were inspected (new JNI registration and removal of obsolete path-provider registration); user source was preserved. The old example lock is replaced by the shared workspace lock; the original remains in the task snapshot outside the repo.
+
+## Reproduction
+
+Run `flutter pub get`, then formatting and analysis from the workspace root. Run each test suite from its owning package, not the plain workspace root, to include flags and shader assets. Use the explicitly installed 3.50.1 SDK if PATH points to 3.47.7. See the root README and `.github/workflows/quality.yml` for commands.
+
+## Android and iOS follow-up — 2026-12-11
+
+Owner explicitly requested native testing without publication. The same 21 acceptance cases run on each platform; reruns and setup/teardown are not counted as extra test cases.
+
+| Platform | Target / result | Acceptance evidence |
+| --- | --- | --- |
+| Android | Shared Pixel_2_API_33, API 33, emulator-5554 — **21/21 passed** | `/tmp/widgets-box-native-20261211/android-confirmed.log`; screenshots/JSON in `verification/native/android/` |
+| iOS | Shared iPad Pro 13-inch M5, iOS 27.0 — **21/21 passed** | `/tmp/widgets-box-native-20261211/ios-confirmed.log`; screenshots/JSON in `verification/native/ios/` |
+
+The shared iPhone was occupied by concurrent unrelated QA; it was not used for the completed native acceptance run. These are local debug emulator/simulator checks, not physical-device, release-signing or store evidence.
+
+Coverage: actual gallery email/password reveal/PIN/toast; opened sheets with focused text entry and platform confirmation; loading/empty/error/retry/retained failed-refresh content; real country dialog search/select in EN/AR and light/dark; date and dropdown selection; environment switching; subtree restart; enlarged Arabic controls; installed package/version/build from PackageInfo; safe unavailable patch fallback on standard Flutter; native attribution failure callback for an unregistered URI.
+
+Media uses an app-local loopback HTTP server and real native plugins. Tests decode a valid raster, clear Flutter memory caches, remount and assert the server request count remains exactly one (native disk cache reused), load a sandbox file, network SVG and a parsed non-null Lottie composition. JSON records actual metadata and cache request count. No external service or successful external app launch is required.
+
+Initial runs exposed test-harness assumptions, not a confirmed library regression: country vendor search uses the legacy Material TextField type, so the finder targets shared EditableText; Android URL launcher throws ACTIVITY_NOT_FOUND where iOS returns false, so the test exercises WBPoweredBy's existing error callback for either native outcome. First Android disk-cache initialization exceeded the original short polling budget under host load; native I/O has a bounded 45-second allowance. Taps wait for reachable hit targets after scrolling/viewport changes. A host scheduling stall also expired a default-duration toast before its assertion; native tests extend toast duration to two minutes through the public theme (test-only), while the existing widget tests cover expiration/disposal timers. No library behavior was weakened to pass.
+
+The legacy example Android Gradle 8.12 configuration failed Flutter's minimum-version check. Updated the example to the installed Flutter 3.50.1 template: Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20, Java 17. Flutter migrated the iOS example to deployment target 15 and UIScene/implicit-engine plugin registration. Both native debug builds succeed without bypass flags. No global SDK preferences, unrelated apps, app identifiers or release signing identities were changed.
+
+Final workspace analysis and formatting: `/tmp/widgets-box-native-20261211/workspace-analyze.log` (no issues), `format-final.log` (134 files, zero changes). The original 210 unit/widget regressions were rerun successfully: `unit-core.log` (36), `unit-app-tools.log` (28), `unit-shorebird.log` (4), `unit-gallery.log` (142). No performance claim is made from debug emulator timing.
+
+Limits: native entry is automated through Flutter's text-input test API; this does not certify real keyboard autocorrect/composition, VoiceOver/TalkBack, hardware file permissions, all OS versions or physical devices. App-surface screenshots may exclude the OS keyboard. Shorebird-engine patch discovery needs an existing authorized Shorebird build; this standard Flutter example deliberately remains standard Flutter. No commit, push, registry publication, store upload or OTA action occurred.
+
+## Configuration follow-up — source review, 2026-12-11
+
+Owner asked about controlling the package and its components from the consuming app. This is a source review of the existing API, not new runtime verification or a claim that every component has centralized settings.
+
+| Responsibility | Current control | Remaining gap |
+| --- | --- | --- |
+| Foundation | WBThemeData in Flutter ThemeExtension, scoped WBTheme, local properties, WBTokens | Scoped WBTheme currently replaces the whole configuration; it does not merge omitted fields from its parent (documented existing behavior) |
+| Buttons | WBButtonTheme dimensions/padding/disabled label; local colors/variants/gradient; icon/social compose WBButton | Complete state styles, elevation and progress appearance are not exposed centrally |
+| Text inputs | WBInputTheme dimensions/decoration; per-instance InputDecoration and WBInputOptions | Dropdown does not consume WBInputTheme; date field uses tokens but not the full input family; phone delegates to WBTextField but does not forward a local decoration/options API |
+| Cards | WBCardTheme padding/radius/color/border/shadow, local properties | Shared root radius/card-padding tokens are not consistently used; media-image radius is computed independently |
+| Toasts | WBToastTheme and per-call duration/position/child | Existing scoped host and disposal contract must remain preserved |
+| Overlays | Sheet arguments, Flutter themes, platform-adaptive dialogs | Sheet wrapper uses explicit radius/padding/header/handle defaults; no WB sheet/dialog family settings |
+| Other display/media/state components | Flutter color/text themes plus constructor properties/builders vary by component | No universal WB settings covering status colors, badge geometry, avatar dimensions and all loading/error/empty defaults |
+
+Conclusion: a foundation for external customization exists, but comprehensive central control is incomplete. The next implementation should extend the approved typed-family architecture, with an explicit per-property precedence contract and documented replace-versus-inherit scope behavior. Cover widget override, family setting, scope inheritance, Flutter theme fallback, live theme updates and unaffected siblings with behavior tests; include a consumer example. Avoid a global mutable singleton or an untyped catch-all map. Do not claim completion from the presence of a config class alone. No product code changed in this review; publication hold remains.
+
+## Comprehensive configuration completion — 2026-12-11
+
+Owner approved implementation after the configuration source review above. That review is historical; its central-control gaps are now implemented. Public API/usage and per-component coverage: [configuration.md](configuration.md). The runnable gallery has a Configuration tab in EN/AR.
+
+**Final disjoint unit/widget package runs: 273 passing**: core85, app_tools36, Shorebird6, gallery146. Evidence: `/tmp/widgets-box-config-20261211/verified-{core,app-tools,shorebird,gallery}.log`. Core runs use TZ=America/New_York. These replace earlier checkpoint counts for the current tree; targeted reruns are not added again.
+
+Configuration coverage includes sparse native/token/family inheritance, explicit false/zero, independent siblings, constant-child parent updates, scopes above MaterialApp, nested focused theme merges, optional types without core dependency leakage, local/variant/state-wise ButtonStyle precedence, partial native TextStyle/InputDecoration styles, dropdown/date family controls, native PIN ownership/privacy, global state presentation hooks, placeholder/fallback slots, scoped route capture and per-invocation toast style. The four example journey tests verify live parent radius changes, an unchanged local radius and actually opened/closed scoped sheets in EN/AR and light/dark.
+
+Confirmed review findings were fixed with regressions: Flutter ButtonStyle.merge's fallback direction for non-state fields; partial text style erasure; disabled colors overwritten by an unrelated enabled override; built-in family dimensions masking package/Flutter settings; native sizing flags reset by synthetic field composition; a scope above MaterialApp missing its extension. Defaults are now sparse rather than silently applying a fixed package width/height/radius. Existing component fallbacks and native minimum sizing remain available. Exact precedence is documented in configuration.md.
+
+- Workspace analysis: no issues (`analyze-verified.log`). Formatting: 194 Dart files, zero changes (`format-verified.log`). `git diff --check` clean.
+- Fresh release gallery web build passed (`web-build-verified.log`). Core-only consumer separately resolved/analyzed/compiled without optional dependencies (`core-isolation-verified.log`). The isolated consumer was rechecked against the final scope inheritance implementation; no optional dependency was added.
+- Actual headless Chrome EN/light, AR/dark, enlarged AR 1.6 and opened inherited-section sheets inspected; no app page/console errors (`visual-verified.log`, `browser-errors.json`). Retained current evidence in `verification/configuration/`. Screenshots are local rendered previews; content naturally scrolls.
+- Fresh iOS simulator run passed all **22 acceptance cases**, including the new native configuration/inherited-sheet/entry scenario (`ios-acceptance.log`); existing metadata, cache, file, SVG/Lottie, country search and URI failure checks remain included. Shared iPad Pro iOS27, not a physical device.
+- Fresh Android debug APK build passed (`android-build.log`). Android runtime was occupied by separate Kease acceptance work at the native-test checkpoint, so this follow-up does not claim a new Android acceptance execution. The earlier 21-case Android baseline above predates configuration changes. No other worker/device session was interrupted.
+
+Limits: arbitrary caller customizations are not accessibility certification; platform-native Cupertino shell properties stay adaptive (use its custom builder to replace); native country vendor searchDecoration is atomic; controllers/data/actions/validation/URI/source/network ownership remains local. Route custom-theme capture and toast invocation config are snapshots, not a promise that an already-open modal tracks later scope edits. Actual installed Shorebird-engine patch, physical devices, remote CI and publication remain unverified. No push, registry/store publication, OTA or consuming-app migration occurred.
+
+## Git delivery checkpoint — 2026-12-11
+
+Owner authorized the complete README example and all completed refactor/configuration changes to GitHub main, while explicitly holding package publication. Canonical origin was verified against repository ID 1002318942 (the old address redirects to Pakeages/widgets_box). Remote main matched baseline b63e6c5 before delivery; no concurrent remote changes required integration.
+
+Fresh pre-delivery package suites pass: 273 total (85 core, 36 app_tools, 6 Shorebird, 146 gallery), logs `/tmp/widgets-box-delivery-20261211/`. The full README main.dart block was extracted and independently analyzed with no issues. No source behavior changed in this documentation follow-up. Reviewed the full tracked candidate set for accidental build outputs/forbidden credential filenames and embedded key/token patterns; none found. Quality workflow contains only resolution, formatting, analysis, tests and builds, with read-only repository permissions and no publication step.
+
+The main branch history and GitHub commit are the delivery record. Earlier statements about no push describe their historical checkpoint, not a publication authorization. A source push does not publish a registry package, store binary or OTA patch.
