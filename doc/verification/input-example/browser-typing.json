@@ -1,0 +1,13 @@
+{
+  "nativeBrowserInput": true,
+  "default": {
+    "emailBlocked": true,
+    "phoneBlocked": true,
+    "passwordAllowed": true
+  },
+  "screen": {
+    "emailAllowed": true,
+    "phoneAllowed": true,
+    "passwordBlocked": true
+  }
+}

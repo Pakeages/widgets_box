@@ -14,6 +14,34 @@ class GalleryStrings {
   String get states => pick('Content states', 'حالات المحتوى');
   String get tools => pick('Optional tools', 'أدوات اختيارية');
   String get configuration => pick('Configuration', 'الإعدادات');
+  String get policyTitle =>
+      pick('Arabic-letter policy', 'سياسة الحروف العربية');
+  String get policyHint => pick(
+    'Try typing or pasting Arabic, then switch the screen policy.',
+    'جرّب كتابة الحروف العربية أو لصقها، ثم بدّل إعداد الشاشة.',
+  );
+  String get policyAppDefaults => pick(
+    'Application: Arabic blocked · radius 12 · border width 1.5',
+    'التطبيق: منع العربي · نصف القطر ١٢ · سُمك الإطار ١٫٥',
+  );
+  String get policyDefault => pick('Application defaults', 'إعداد التطبيق');
+  String get policyAllowed => pick('Screen allows Arabic', 'شاشة تسمح بالعربي');
+  String get policyDefaultHint => pick(
+    'Email and phone inherit blocking. Password allows Arabic for this field only.',
+    'البريد والجوال يرثان المنع. كلمة المرور تسمح بالعربي لهذا الحقل فقط.',
+  );
+  String get policyAllowedHint => pick(
+    'Email and phone inherit allowance. Phone radius is 8; its border width still inherits. Password blocks Arabic locally.',
+    'البريد والجوال يرثان السماح. نصف قطر الجوال ٨ وسُمك إطاره موروث. كلمة المرور تمنع العربي محليًا.',
+  );
+  String get policyPrecedence => pick(
+    'Priority: direct field value, local field config, nearest screen scope, application, then blocking by default.',
+    'الأولوية: قيمة الحقل المباشرة، ثم كونفيج الحقل، ثم أقرب نطاق للشاشة، ثم التطبيق، ثم المنع افتراضيًا.',
+  );
+  String get policyInheritance => pick(
+    'Omitted values inherit. Switching changes future edits without rewriting existing text.',
+    'القيم غير المحددة تُورث. التبديل يغيّر الإدخال اللاحق دون تعديل النص الموجود.',
+  );
   String get configurationHint => pick(
     'Change one parent setting: nested sections inherit the radius, while the instance override stays at 4.',
     'غيّر إعداد الأب: ترث الأقسام نصف القطر، ويحتفظ تخصيص العنصر بقيمة ٤.',

@@ -235,36 +235,103 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgets_box/widgets_box.dart';
 import 'package:widgets_box_app_tools/widgets_box_app_tools.dart';
 
-void main() => runApp(MaterialApp(
-  locale: const Locale('ar'),
-  supportedLocales: WBLocalizations.supportedLocales,
-  localizationsDelegates: WBLocalizations.delegates,
-  theme: ThemeData(extensions: const [
-    WBThemeData(inputs: WBInputTheme(
-      allowArabicLetters: false, // التطبيق كله: منع الحروف العربية.
-      radius: 12,
-    )),
-  ]),
-  home: Scaffold(body: SafeArea(child: WBTheme(
-    data: const WBThemeData(inputs: WBInputTheme(
-      allowArabicLetters: true, // هذه الشاشة: السماح، مع توريث radius = 12.
-    )),
-    child: SingleChildScrollView(child: Column(children: [
-      const WBEmailField(), // يرث السماح من الشاشة.
-      const WBPhoneField(
-        inputConfig: WBInputTheme(radius: 8), // يرث السماح أيضًا.
+void main() => runApp(const ExampleApp());
+
+class ExampleApp extends StatelessWidget {
+  const ExampleApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    locale: const Locale('ar'),
+    supportedLocales: WBLocalizations.supportedLocales,
+    localizationsDelegates: WBLocalizations.delegates,
+    theme: ThemeData(
+      extensions: const [
+        WBThemeData(
+          inputs: WBInputTheme(
+            allowArabicLetters: false, // منع للتطبيق كله.
+            radius: 12,
+            borderWidth: 1.5,
+          ),
+        ),
+      ],
+    ),
+    // بدّلها بـ const ArabicAllowedScreen() لتجربة الشاشة الثانية.
+    home: const DefaultScreen(),
+  );
+}
+
+// ترث المنع والإعدادات من التطبيق.
+class DefaultScreen extends StatelessWidget {
+  const DefaultScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: SingleChildScrollView(
+        child: Column(
+          children: const [
+            WBEmailField(), // العربي ممنوع.
+            WBPhoneField(), // العربي ممنوع.
+            WBPasswordField(
+              allowArabicLetters: true, // السماح لهذا الحقل فقط.
+              // نصف القطر ١٢ وسُمك الإطار ١٫٥ يظلان موروثين.
+            ),
+          ],
+        ),
       ),
-      const WBPasswordField(
-        allowArabicLetters: false, // منع لهذا الحقل فقط.
+    ),
+  );
+}
+
+// تسمح بالعربي داخل هذه الشاشة فقط.
+class ArabicAllowedScreen extends StatelessWidget {
+  const ArabicAllowedScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => WBTheme(
+    data: const WBThemeData(
+      inputs: WBInputTheme(
+        allowArabicLetters: true,
+        // radius وborderWidth غير محددين: يُورثان من التطبيق.
       ),
-      WBConfirmPasswordField(
-        password: () => 'Example123', // مثال فقط؛ مرّر كلمة المرور الفعلية.
-        config: const WBInputTheme(allowArabicLetters: false),
+    ),
+    child: Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: const [
+              WBEmailField(), // يرث السماح من الشاشة.
+              WBPhoneField(
+                inputConfig: WBInputTheme(
+                  radius: 8, // تغيير الشكل فقط.
+                  // السماح وسُمك الإطار يُورثان من الأب.
+                ),
+              ),
+              WBPasswordField(
+                allowArabicLetters: false, // منع لهذا الحقل فقط.
+              ),
+            ],
+          ),
+        ),
       ),
-    ])),
-  ))),
-));
+    ),
+  );
+}
 ```
+
+جرّب النسخة التفاعلية من المثال، وبها زران للتبديل بين الحالتين دون تعديل الكود:
+
+```sh
+# من جذر الريبو:
+flutter pub get
+cd packages/widgets_box/example
+flutter run -t lib/input_policy_example.dart
+```
+
+أو شغّل المعرض المعتاد بـ `flutter run` من مجلد المثال، ثم افتح **Configuration / الإعدادات → Arabic-letter policy / سياسة الحروف العربية**. كلا المدخلين يستخدمان نفس المكوّن التفاعلي. المصدر: [التطبيق المستقل](packages/widgets_box/example/lib/input_policy_example.dart) و[المثال المشترك](packages/widgets_box/example/lib/gallery/input_policy_demo.dart).
+
+**الأولوية:** قيمة الحقل المباشرة، ثم كونفيج الحقل (`config` أو `inputConfig` للتليفون)، ثم أقرب نطاق للشاشة، ثم إعداد التطبيق، ثم المنع الافتراضي. `true` يسمح، و`false` يمنع، و`null` أو عدم تحديد القيمة يورّث من الأب. تغيير نصف القطر وحده لا يغيّر السياسة أو سُمك الإطار الموروثين.
 
 Omitting the screen policy inherits the application setting. Removing a field override restores inheritance. Scope changes affect subsequent edits without rewriting existing caller-owned values; unrelated sibling scopes are unchanged. Setting this family option does not restrict ordinary `WBTextField` names/addresses or country search. An explicit guard supplied in caller `inputFormatters` stays installed even when the inherited policy allows Arabic.
 

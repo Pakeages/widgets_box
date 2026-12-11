@@ -3,6 +3,7 @@ import 'package:widgets_box/widgets_box.dart';
 import 'package:widgets_box_app_tools/widgets_box_app_tools.dart';
 
 import 'gallery_strings.dart';
+import 'input_policy_demo.dart';
 
 /// A runnable example: change the parent while nested scopes keep their own
 /// overrides and inherit all remaining values. Actions and data stay local.
@@ -71,6 +72,11 @@ class _ConfigurationGalleryState extends State<ConfigurationGallery> {
           WBEmailField(title: s.email),
           const WBGap.md(),
           WBPhoneField(title: s.phone),
+          const WBGap.xl(),
+          WBTheme(
+            data: inputPolicyDefaults,
+            child: InputPolicyDemo(strings: s),
+          ),
         ],
       ),
     );

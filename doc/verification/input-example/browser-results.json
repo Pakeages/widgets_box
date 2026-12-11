@@ -1,0 +1,101 @@
+{
+  "results": [
+    {
+      "case": "en-light",
+      "modeSwitch": true,
+      "selectorTarget": {
+        "x": 354.4208984375,
+        "y": 106,
+        "height": 36,
+        "width": 155.65625
+      },
+      "inputs": [
+        {
+          "type": "text",
+          "label": "Enter email"
+        },
+        {
+          "type": "tel",
+          "label": null
+        },
+        {
+          "type": "password",
+          "label": "Enter password"
+        }
+      ]
+    },
+    {
+      "case": "ar-light",
+      "modeSwitch": true,
+      "selectorTarget": {
+        "x": 132.2812042236328,
+        "y": 106,
+        "height": 36,
+        "width": 134.98435974121094
+      },
+      "inputs": [
+        {
+          "type": "text",
+          "label": "أدخل البريد الإلكتروني"
+        },
+        {
+          "type": "tel",
+          "label": null
+        },
+        {
+          "type": "password",
+          "label": "أدخل كلمة المرور"
+        }
+      ]
+    },
+    {
+      "case": "ar-dark",
+      "modeSwitch": true,
+      "selectorTarget": {
+        "x": 132.2812042236328,
+        "y": 106,
+        "height": 36,
+        "width": 134.98435974121094
+      },
+      "inputs": [
+        {
+          "type": "text",
+          "label": "أدخل البريد الإلكتروني"
+        },
+        {
+          "type": "tel",
+          "label": null
+        },
+        {
+          "type": "password",
+          "label": "أدخل كلمة المرور"
+        }
+      ]
+    },
+    {
+      "case": "ar-enlarged",
+      "modeSwitch": true,
+      "selectorTarget": {
+        "x": 102.48487854003906,
+        "y": 296,
+        "height": 37,
+        "width": 201.49998474121094
+      },
+      "inputs": [
+        {
+          "type": "text",
+          "label": "أدخل البريد الإلكتروني"
+        },
+        {
+          "type": "tel",
+          "label": null
+        },
+        {
+          "type": "password",
+          "label": "أدخل كلمة المرور"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
