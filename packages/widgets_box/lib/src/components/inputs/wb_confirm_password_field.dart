@@ -13,6 +13,10 @@ class WBConfirmPasswordField extends StatelessWidget {
   final FocusNode? focusNode;
   final String? title;
   final String? hintText;
+
+  /// Opt in only when the host intentionally supports Arabic-script input
+  /// (for example, existing Unicode passwords). Defaults to blocked user edits.
+  final bool allowArabicLetters;
   final bool enabled;
   final WBInputTheme? config;
   final InputDecoration? decoration;
@@ -25,6 +29,7 @@ class WBConfirmPasswordField extends StatelessWidget {
     this.title,
     this.hintText,
     this.enabled = true,
+    this.allowArabicLetters = false,
     this.options = const WBInputOptions(),
     this.config,
     this.decoration,
@@ -40,6 +45,7 @@ class WBConfirmPasswordField extends StatelessWidget {
       title: title ?? strings.confirmPassword,
       hintText: hintText ?? strings.pleaseConfirmPassword,
       enabled: enabled,
+      allowArabicLetters: allowArabicLetters,
       options: options,
       validator: WBValidationMessages(strings)
           .validator(WBValidators.confirmPassword(password)),

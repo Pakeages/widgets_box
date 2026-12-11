@@ -221,6 +221,22 @@ class _SettingsContent extends StatelessWidget {
 
 See [configuration reference](doc/configuration.md) for all component families, optional adapter themes, native-style merging and scope behavior. The interactive **Configuration / الإعدادات** gallery tab shows live parent changes while an instance override remains unchanged.
 
+## Arabic-letter input policy
+
+`WBEmailField`, `WBPhoneField`, `WBPasswordField` and `WBConfirmPasswordField` reject committed user edits containing Arabic-script letters or combining marks by default. Typing and clipboard paste follow the same rule. A mixed paste is rejected as a whole rather than silently changing an email address or password by deleting part of it. Digits (including Arabic-Indic digits), punctuation, spaces and other scripts are not prohibited by this particular rule; the host still owns email/phone/password validation.
+
+Normal `WBTextField` inputs, including names/addresses and country-dialog searches, continue accepting Arabic. Existing caller controllers and initial values are not rewritten on mount. IME composition is preserved while active and checked on commit. Supplied formatters remain installed, with the Arabic-letter guard applied last.
+
+The policy is explicit and can be disabled per instance when an application intentionally supports Unicode credentials, including existing Arabic passwords:
+
+```dart
+WBPasswordField(allowArabicLetters: true);
+WBEmailField(allowArabicLetters: true);
+WBPhoneField(allowArabicLetters: true); // widgets_box_app_tools
+```
+
+For a custom input, install `const WBNoArabicLettersFormatter()` in `WBInputOptions.inputFormatters`, or call `options.withoutArabicLetters()`. These are input-edit controls, not backend validation or a change to source/controller ownership.
+
 ## Contracts
 
 - Loading skeletons take an explicit safe `skeletonWidget`; they block pointer, focus and content semantics. The library never manufactures domain data.

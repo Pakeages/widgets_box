@@ -1,3 +1,5 @@
+import 'wb_no_arabic_letters_formatter.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
@@ -62,7 +64,16 @@ class WBInputOptions {
     this.mouseCursor,
   });
 
+  /// Appends the guard after caller formatters, preserving all native options.
+  WBInputOptions withoutArabicLetters() => copyWith(
+    inputFormatters: List.unmodifiable([
+      ...?inputFormatters?.where((f) => f is! WBNoArabicLettersFormatter),
+      const WBNoArabicLettersFormatter(),
+    ]),
+  );
+
   WBInputOptions copyWith({
+    List<TextInputFormatter>? inputFormatters,
     bool? obscureText,
     bool? autofocus,
     bool? autocorrect,
@@ -71,7 +82,7 @@ class WBInputOptions {
     autovalidateMode: autovalidateMode,
     textInputAction: textInputAction,
     textCapitalization: textCapitalization,
-    inputFormatters: inputFormatters,
+    inputFormatters: inputFormatters ?? this.inputFormatters,
     autofocus: autofocus ?? this.autofocus,
     autocorrect: autocorrect ?? this.autocorrect,
     enableSuggestions: enableSuggestions ?? this.enableSuggestions,

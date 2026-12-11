@@ -69,3 +69,5 @@ export 'src/foundation/theme/content_themes.dart';
 export 'src/foundation/theme/overlays_input_state_themes.dart';
 
 export 'src/foundation/theme/wb_text_link_theme.dart';
+
+export 'src/components/inputs/wb_no_arabic_letters_formatter.dart';

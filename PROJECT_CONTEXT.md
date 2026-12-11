@@ -8,6 +8,8 @@
 
 ## Durable decisions/preferences and their reasons
 
+- Owner follow-up 2026-12-11: block Arabic letters in email, phone, password and confirmation input. The shared input-edit guard rejects mixed committed edits rather than silently shortening credentials; ordinary Arabic text and digits stay unaffected. Per-instance allowArabicLetters supports intentional Unicode/legacy credentials; initial/controller values remain caller-owned.
+
 - Owner 2026-12-11: breaking compatibility allowed, clean extensible structure prioritized; then approved detailed three-package design and explicitly authorized implementation, preserving capabilities and tests, WITHOUT publication.
 - Legacy aliases/global manager/toast contexts/navigation facade removed. Consuming-app migration is separately scoped and not performed.
 - Minimums match verified installed toolchain: Flutter 3.50.1 / Dart 3.14.0. Explicit binary `/Users/abdelrahman/development/flutter-3.50.1/bin/flutter`; default PATH Flutter 3.47.7 is older and cannot resolve this workspace.
@@ -26,10 +28,10 @@
 
 ## Verification/publication limits
 
-- 2026-12-11 local evidence: **273 distinct unit/widget tests pass** (core85 + app_tools36 + Shorebird6 + gallery146), clean workspace analyzer, 194 formatted Dart files unchanged, clean diff whitespace check.
+- 2026-12-11 local evidence: **297 distinct unit/widget tests pass** (core107 + app_tools38 + Shorebird6 + gallery146); Arabic input policy tests also pass as 22 targeted headless-Chrome executions (not additional distinct cases), clean workspace analyzer, 198 formatted Dart files unchanged, clean diff whitespace check.
 - Release web gallery and independently resolved/analyzed/compiled core-only consumer passed. Core tests run with TZ=America/New_York. Test each owning package so Flutter includes dependency assets.
 - Actual headless Chrome previews inspected in EN/AR, light/dark, narrow/enlarged, error/loading, opened sheet/input and country dialog; no app console/page errors observed in checked flows. Only task-owned processes/profiles used.
-- Native debug builds and real metadata/cache/sandbox file/SVG/Lottie/URI failure handling passed on emulator/simulator; see verification report. Example toolchain migrated to current Flutter template and iOS15/UIScene. Physical devices, installed Shorebird-engine patches and remote CI remain unverified. Native toast visibility uses a test-only longer theme duration to tolerate host scheduling stalls; expiration/disposal remain covered by widget tests. No performance claim. Documentation distinguishes representative accessibility checks from complete certification.
+- Native debug builds and real metadata/cache/sandbox file/SVG/Lottie/URI failure handling passed on emulator/simulator; see verification report. Example toolchain migrated to current Flutter template and iOS15/UIScene. Physical devices and installed Shorebird-engine patches remain unverified. GitHub Quality run 48883046443 completed successfully for main commit 9479068; input-policy follow-up uses the same Quality workflow; check the latest main run for its exact commit status. Native toast visibility uses a test-only longer theme duration to tolerate host scheduling stalls; expiration/disposal remain covered by widget tests. No performance claim. Documentation distinguishes representative accessibility checks from complete certification.
 - Owner 2026-12-11 authorized Git delivery of this reviewed tree to main, including the complete README example. Delivery evidence is the main branch history; publication remains a separate explicit owner action. No package publication, store/OTA release or consuming-app migration is authorized. Latest configuration API and scope/snapshot rules: `doc/configuration.md`. Explicit publication hold persists.
 
 ## Historical sources when useful

@@ -13,6 +13,10 @@ class WBEmailField extends StatelessWidget {
   final FormFieldValidator<String>? validator;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+
+  /// Opt in only when the host intentionally supports Arabic-script input
+  /// (for example, existing Unicode passwords). Defaults to blocked user edits.
+  final bool allowArabicLetters;
   final bool enabled;
   final bool isRequired;
   final WBInputTheme? config;
@@ -29,6 +33,7 @@ class WBEmailField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.enabled = true,
+    this.allowArabicLetters = false,
     this.isRequired = false,
     this.options = const WBInputOptions(),
     this.config,
@@ -51,6 +56,6 @@ class WBEmailField extends StatelessWidget {
     keyboardType: TextInputType.emailAddress,
     textDirection: TextDirection.ltr,
     autofillHints: const [AutofillHints.email],
-    options: options,
+    options: allowArabicLetters ? options : options.withoutArabicLetters(),
   );
 }
