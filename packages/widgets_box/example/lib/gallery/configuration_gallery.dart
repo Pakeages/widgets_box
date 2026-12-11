@@ -3,7 +3,8 @@ import 'package:widgets_box/widgets_box.dart';
 import 'package:widgets_box_app_tools/widgets_box_app_tools.dart';
 
 import 'gallery_strings.dart';
-import 'input_policy_demo.dart';
+
+import 'package:widgets_box_gallery/gallery/input_policy_demo.dart';
 
 /// A runnable example: change the parent while nested scopes keep their own
 /// overrides and inherit all remaining values. Actions and data stay local.

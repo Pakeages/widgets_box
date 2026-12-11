@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:widgets_box/widgets_box.dart';
 import 'package:widgets_box_app_tools/widgets_box_app_tools.dart';
 
-import 'gallery_strings.dart';
+import 'package:widgets_box_gallery/gallery/gallery_strings.dart';
 
 /// Shared example defaults: a ThemeData extension in the standalone app, or
 /// an isolated application scope when embedded in the larger gallery.

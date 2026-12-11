@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:widgets_box/widgets_box.dart';
 
-import 'gallery/gallery_strings.dart';
-import 'gallery/input_policy_demo.dart';
+import 'package:widgets_box_gallery/gallery/gallery_strings.dart';
+import 'package:widgets_box_gallery/gallery/input_policy_demo.dart';
 
 /// Run: flutter run -t lib/input_policy_example.dart
 void main() => runApp(
