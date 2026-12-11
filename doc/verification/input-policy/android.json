@@ -1,0 +1,88 @@
+{
+  "nativeInputPolicy": [
+    {
+      "platform": "android",
+      "field": "email",
+      "locale": "en",
+      "osTextPositiveControl": true,
+      "osArabicRejected": true,
+      "individualArabicLettersRejected": true,
+      "realClipboardArabicRejected": true,
+      "toolbarAllowedPaste": true
+    },
+    {
+      "platform": "android",
+      "field": "phone",
+      "locale": "en",
+      "osTextPositiveControl": true,
+      "osArabicRejected": true,
+      "individualArabicLettersRejected": true,
+      "realClipboardArabicRejected": true,
+      "toolbarAllowedPaste": true
+    },
+    {
+      "platform": "android",
+      "field": "password",
+      "locale": "en",
+      "osTextPositiveControl": true,
+      "osArabicRejected": true,
+      "individualArabicLettersRejected": true,
+      "realClipboardArabicRejected": true,
+      "toolbarAllowedPaste": true,
+      "passwordToggleRetainsGuard": true
+    },
+    {
+      "platform": "android",
+      "field": "confirmation",
+      "locale": "en",
+      "osTextPositiveControl": true,
+      "osArabicRejected": true,
+      "individualArabicLettersRejected": true,
+      "realClipboardArabicRejected": true,
+      "toolbarAllowedPaste": true,
+      "passwordToggleRetainsGuard": true
+    },
+    {
+      "platform": "android",
+      "field": "email",
+      "locale": "ar",
+      "osTextPositiveControl": true,
+      "osArabicRejected": true,
+      "individualArabicLettersRejected": true,
+      "realClipboardArabicRejected": true,
+      "toolbarAllowedPaste": true
+    },
+    {
+      "platform": "android",
+      "field": "phone",
+      "locale": "ar",
+      "osTextPositiveControl": true,
+      "osArabicRejected": true,
+      "individualArabicLettersRejected": true,
+      "realClipboardArabicRejected": true,
+      "toolbarAllowedPaste": true
+    },
+    {
+      "platform": "android",
+      "field": "password",
+      "locale": "ar",
+      "osTextPositiveControl": true,
+      "osArabicRejected": true,
+      "individualArabicLettersRejected": true,
+      "realClipboardArabicRejected": true,
+      "toolbarAllowedPaste": true,
+      "passwordToggleRetainsGuard": true
+    },
+    {
+      "platform": "android",
+      "field": "confirmation",
+      "locale": "ar",
+      "osTextPositiveControl": true,
+      "osArabicRejected": true,
+      "individualArabicLettersRejected": true,
+      "realClipboardArabicRejected": true,
+      "toolbarAllowedPaste": true,
+      "passwordToggleRetainsGuard": true
+    }
+  ]
+}

@@ -237,6 +237,8 @@ WBPhoneField(allowArabicLetters: true); // widgets_box_app_tools
 
 For a custom input, install `const WBNoArabicLettersFormatter()` in `WBInputOptions.inputFormatters`, or call `options.withoutArabicLetters()`. These are input-edit controls, not backend validation or a change to source/controller ownership.
 
+The [native verification guide](doc/verification.md#native-arabic-input-policy--2026-12-12) documents the Android/iOS keyboard-recipient and real-clipboard tests, evidence and commands to rerun them.
+
 ## Contracts
 
 - Loading skeletons take an explicit safe `skeletonWidget`; they block pointer, focus and content semantics. The library never manufactures domain data.

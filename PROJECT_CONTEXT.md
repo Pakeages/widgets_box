@@ -28,6 +28,8 @@
 
 ## Verification/publication limits
 
+- 2026-12-12: native Arabic-letter policy verified in 8 scenarios per platform on shared Pixel 2 Android 13/API33 and shared iPad iOS27 (16 total), using actual native keyboard recipients and OS clipboard/Paste. Includes individual letters, mixed edits, positive controls and revealed passwords; not physical keyboard taps or third-party IME certification. No further package guard defect found; only debug example-host probes/tests added. Reproduce and evidence: `doc/verification.md#native-arabic-input-policy--2026-12-12`, `doc/verification/input-policy/`. Fresh targeted regressions: core22 + phone2; workspace analysis/199-file formatting clean. Owner authorized main delivery; package/store/OTA hold remains.
+
 - 2026-12-11 local evidence: **297 distinct unit/widget tests pass** (core107 + app_tools38 + Shorebird6 + gallery146); Arabic input policy tests also pass as 22 targeted headless-Chrome executions (not additional distinct cases), clean workspace analyzer, 198 formatted Dart files unchanged, clean diff whitespace check.
 - Release web gallery and independently resolved/analyzed/compiled core-only consumer passed. Core tests run with TZ=America/New_York. Test each owning package so Flutter includes dependency assets.
 - Actual headless Chrome previews inspected in EN/AR, light/dark, narrow/enlarged, error/loading, opened sheet/input and country dialog; no app console/page errors observed in checked flows. Only task-owned processes/profiles used.

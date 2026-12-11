@@ -130,3 +130,34 @@ Mixed edits roll back rather than silently shortening a password/email. Active I
 Evidence: tests first failed for the missing guard (core-red.log), then passed; an additional failing regression caught rewriting prepopulated Unicode text during rollback (credential-preservation-red.log), which was corrected. Final fresh owning-package suites: **297 pass** (107 core +38 app_tools +6 Shorebird +146 gallery), `/tmp/widgets-box-input-policy-20261211/final-{core,app-tools,shorebird,gallery}.log`. The 22 policy cases also pass in headless Chrome (`web-final.log`); those are repeated platform executions, not 22 additional distinct cases. Clipboard paste uses the actual EditableText paste path with a test clipboard channel. The web harness emitted a lifecycle channel startup warning after successful tests; no test failure was hidden. Analyzer clean, 198 files format-clean; no dependency changes.
 
 GitHub Quality run [48883046443](https://github.com/Pakeages/widgets_box/actions/runs/48883046443) completed successfully for the original main commit 9479068, including tests, gallery build and isolated core-only consumer. Input-policy changes are delivered as a follow-up commit on main and tracked through the same workflow. No registry publication, release, OTA or native-device session is authorized by this follow-up.
+
+## Native Arabic-input policy — 2026-12-12
+
+The owner explicitly requested Android/iOS runtime verification and delivery of corrections to main, with package publication still prohibited. The package guard from `eb7486f` needed no further production change. This follow-up adds a reproducible native integration suite and debug-only example-host input probes.
+
+| Device | Runtime | Policy scenarios | Evidence |
+| --- | --- | ---: | --- |
+| Shared Pixel 2 / `Pixel_2_API_33` | Android 13, API 33 | 8/8 passed | [Android results](verification/input-policy/android.json) |
+| Shared iPad Pro 13-inch (M5) | iPadOS / iOS simulator 27.0 | 8/8 passed | [iOS results](verification/input-policy/ios.json) |
+
+Each platform runs email, phone, password and confirmation in EN/light and AR/dark. For each field the suite checks accepted Latin/digit input, rejected individual `ع ر ب ي` characters, rejected mixed replacement, rejected mixed native-clipboard paste without shortening the original, and accepted native-clipboard paste as a positive control. Password and confirmation additionally retain the guard after revealing the text. Callback assertions reject Arabic propagation where the component exposes a change callback. Clipboard content is restored only if it still equals this test's own fixture; no previous clipboard content is recorded.
+
+The keyboard-entry checks call the focused native keyboard recipient: UIKit `UIKeyInput.insertText` (including secure recipients) and Android `InputConnection.commitText`. They traverse the real platform text-input plugin; they do not use `tester.enterText`, mock `TextInputClient` messages, or assign controller text. Only selection is set to exercise whole-value replacement. Pasting uses the OS clipboard and the field's actual adaptive Paste toolbar. These are local native integration checks, **not physical keyboard taps, third-party keyboard/composition/autocorrection certification, physical-device tests, or store evidence**. Active IME composition has separate formatter unit coverage.
+
+Initial automation failures were test-host limitations: iOS accessibility value assignment returned success without changing Flutter text, detected by the positive control; UIKit secure inputs have a different recipient class. The checked-in probes use the native keyboard recipient directly and include secure fields. The probes exist only in the example: iOS compiles them under DEBUG (explicitly enabled in Debug.xcconfig), Android registers the channel only for a debuggable host. Nothing is added to the public package runtime. The earlier Android accessibility run also passed 8 scenarios; that overlapping run is not added to the final 16-scenario count.
+
+Reproduce from `packages/widgets_box/example`, with a free shared device already available (do not interrupt another app's session):
+
+```sh
+WIDGETS_BOX_QA_OUTPUT=/tmp/widgets-box-input-android flutter drive --no-pub \
+  --driver=test_driver/native_driver.dart \
+  --target=integration_test/native_input_policy_test.dart -d emulator-5554
+WIDGETS_BOX_QA_OUTPUT=/tmp/widgets-box-input-ios flutter drive --no-pub \
+  --driver=test_driver/native_driver.dart \
+  --target=integration_test/native_input_policy_test.dart \
+  -d ED13655B-0B51-4582-AD63-3EAD73542D79
+```
+
+Use the documented Flutter 3.50.1 SDK and run workspace `flutter pub get` first if dependencies are not resolved. No accessibility helper installation, idb, keyboard-layout changes, external services or publication is required. The existing driver saves screenshots plus `native-results.json`; retained screenshots in [input-policy](verification/input-policy/) are actual local app-surface captures of synthetic QA values, after the permitted paste. They support the assertion reports and may exclude the OS keyboard.
+
+Fresh targeted regressions: 22 core input/formatter cases + 2 optional phone cases passed. Workspace analyzer: no issues. Formatter: 199 Dart files, zero changes. Logs: `/tmp/widgets-box-native-policy-20261212/{ios-final,android-final,core-regression,phone-regression,analyze-native,format-final}.log`. Ubuntu Quality runs analysis, unit/widget tests and web/isolation builds; it does not run simulators. No package, store, OTA publication or consuming-app migration occurred.
