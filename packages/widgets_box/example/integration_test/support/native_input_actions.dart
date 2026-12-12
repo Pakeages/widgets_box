@@ -18,7 +18,7 @@ Future<void> replaceViaNativeKeyboard(
   Finder input,
   String candidate,
 ) async {
-  await visibleTap(t, input);
+  await visibleTap(t, input, alignment: .5);
   final controller = t.widget<EditableText>(input).controller;
   controller.selection = TextSelection(
     baseOffset: 0,
@@ -33,14 +33,37 @@ Future<void> pasteFromToolbar(
   Finder input,
   TextEditingController controller,
 ) async {
-  await visibleTap(t, input);
+  await visibleTap(t, input, alignment: .5);
+  // Keep the editable region away from clipped viewport edges, then wait for
+  // focus/caret scrolling before beginning a selection gesture.
+  await t.pumpAndSettle(
+    const Duration(milliseconds: 100),
+    EnginePhase.sendSemanticsUpdate,
+    const Duration(seconds: 5),
+  );
   await t.longPress(input);
-  await t.pump(const Duration(milliseconds: 300));
+  final state = t.state<EditableTextState>(input);
+  // Preparing a full replacement changes selection and may scroll the caret.
+  // Flutter hides a visible toolbar during scrolling and can invalidate its
+  // restoration after a selection change. Settle preparation before showing
+  // the real toolbar; the actual Paste button and OS clipboard remain in use.
+  state.hideToolbar(false);
   controller.selection = TextSelection(
     baseOffset: 0,
     extentOffset: controller.text.length,
   );
-  await t.pump(const Duration(milliseconds: 100));
+  await t.pumpAndSettle(
+    const Duration(milliseconds: 100),
+    EnginePhase.sendSemanticsUpdate,
+    const Duration(seconds: 5),
+  );
+  expect(
+    state.widget.focusNode.hasFocus,
+    isTrue,
+    reason: 'Paste target must remain focused after selection preparation',
+  );
+  state.showToolbar();
+  await t.pump(const Duration(milliseconds: 300));
   final paste = MaterialLocalizations.of(t.element(input)).pasteButtonLabel;
   await until(
     t,

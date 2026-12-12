@@ -331,6 +331,15 @@ flutter run -t lib/input_policy_example.dart
 
 أو شغّل المعرض المعتاد بـ `flutter run` من مجلد المثال، ثم افتح **Configuration / الإعدادات → Arabic-letter policy / سياسة الحروف العربية**. كلا المدخلين يستخدمان نفس المكوّن التفاعلي. المصدر: [التطبيق المستقل](packages/widgets_box/example/lib/input_policy_example.dart) و[المثال المشترك](packages/widgets_box/example/lib/gallery/input_policy_demo.dart).
 
+اختبار المثال على محاكي أندرويد أو iOS من مجلد المثال:
+
+```sh
+flutter drive --driver=test_driver/native_driver.dart \
+  --target=integration_test/native_input_demo_test.dart -d <device-id>
+```
+
+الاختبار يبدّل الأزرار فعليًا، ويفحص الكتابة عبر مستقبل الإدخال الأصلي واللصق من حافظة النظام للإيميل والجوال وكلمة المرور، مع بقاء النص والإعدادات الموروثة. [تفاصيل التحقق وحدوده](doc/verification.md#native-interactive-input-demo--2026-12-12).
+
 **الأولوية:** قيمة الحقل المباشرة، ثم كونفيج الحقل (`config` أو `inputConfig` للتليفون)، ثم أقرب نطاق للشاشة، ثم إعداد التطبيق، ثم المنع الافتراضي. `true` يسمح، و`false` يمنع، و`null` أو عدم تحديد القيمة يورّث من الأب. تغيير نصف القطر وحده لا يغيّر السياسة أو سُمك الإطار الموروثين.
 
 Omitting the screen policy inherits the application setting. Removing a field override restores inheritance. Scope changes affect subsequent edits without rewriting existing caller-owned values; unrelated sibling scopes are unchanged. Setting this family option does not restrict ordinary `WBTextField` names/addresses or country search. An explicit guard supplied in caller `inputFormatters` stays installed even when the inherited policy allows Arabic.

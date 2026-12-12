@@ -193,3 +193,31 @@ Run from `packages/widgets_box/example`: `flutter run -t lib/input_policy_exampl
 A separate headless Chromium input smoke also passed both screen modes for email, phone and password: accepted Latin positive controls, rejected mixed Arabic edits on blocked fields and accepted Arabic on allowed fields. It uses Chromium input events and native input selection, without assigning DOM/controller text; [typing report](verification/input-example/browser-typing.json). This supplements the widget tests, not native-device keyboard certification.
 
 [Browser report and actual screenshots](verification/input-example/) are local example evidence, with empty/synthetic form content; they are not deployed application or fresh Android/iOS UI proof. The earlier native policy checks above remain separate historical evidence: public package behavior is unchanged in this follow-up. Widget clipboard tests use a test platform handler. Logs/full captures: `/tmp/widgets-box-policy-demo-20261212/` (`tests.log`, `readme-check.log`, `scale-red.log`, `analyze.log`, `format.log`, `web-build.log`, `browser.log`). GitHub Quality verifies the delivered main tree. No package/store/OTA publication or unrelated application migration occurred.
+
+
+## Native interactive input demo — 2026-12-12
+
+This follow-up drives the actual `InputPolicyExampleApp` and its two selector buttons, rather than a substitute input fixture. Each device runs two journeys: EN/light and AR/dark. Each journey visits application → screen → application again, checking email, phone and password at every step. The application blocks Arabic in email/phone while the password explicitly allows it; the allowed-screen mode reverses these policies through inheritance and a direct password override.
+
+The assertions cover individual Arabic letters, mixed native replacements, real OS clipboard data and tapping the adaptive Paste action, plus permitted native input and permitted paste positive controls. Switching scopes preserves controller identity and committed text, including Arabic already entered. All three fields retain inherited radius12/borderWidth1.5, except the screen's phone radius8 override. Password visibility is toggled through its real control and survives the switches. Missed hit-test gestures are fatal.
+
+The native input mechanism invokes Android's InputConnection or iOS's UIKeyInput recipient through the existing debug-only host channel. These are emulator/simulator results, not physical keyboard taps, physical-device coverage or third-party IME certification. Paste uses the real OS clipboard and adaptive menu action. The helper explicitly reopens the toolbar after preparing a full selection; this verifies Paste behavior, not that a long press alone opens the toolbar.
+
+A repeat-paste positive control exposed a QA-helper defect: scrolling an editable to the clipped viewport edge could miss its hit target and lose focus. Selection preparation could also hide the toolbar during caret scrolling. The helper now centers the input, settles scrolling with bounded waits, verifies focus and opens the real toolbar after selection preparation. A reduced-viewport regression failed before this correction and passes afterwards. No package input-policy behavior change was required. The focused widget set passes 13 tests, including this helper regression; its mocked platform clipboard is separate from the native clipboard evidence.
+
+Reproduce from `packages/widgets_box/example`, using the documented Flutter3.50.1 SDK and an existing device ID:
+
+```sh
+WIDGETS_BOX_QA_OUTPUT=/tmp/widgets-box-demo-qa flutter drive \
+  --driver=test_driver/native_driver.dart \
+  --target=integration_test/native_input_demo_test.dart -d <device-id> --no-pub
+```
+
+The driver writes `native-results.json` and six real app-surface screenshots per device. Reports count 18 field/mode states per platform (2 journeys ×3 modes ×3 fields), not 18 independent test cases. Synthetic QA values only are retained. Ubuntu Quality runs analysis, unit/widget tests and compilation; native tests require the local shared devices. No package, store or OTA publication is authorized.
+
+| Device | Journeys | Field/mode states | Final assertion report |
+| --- | ---: | ---: | --- |
+| Shared Pixel2, Android13/API33 | 2/2 | 18/18 | [Android](verification/native-input-demo/android.json) |
+| Shared iPad Pro, iOS27 simulator | 2/2 | 18/18 | [iOS](verification/native-input-demo/ios.json) |
+
+Both final drivers exited0. Actual screenshots are retained beside the reports in [native-input-demo](verification/native-input-demo/). One intermediate Android run lost its VM service because another task restarted the shared emulator; it is not counted as passing. Android was rerun after that task completed, without interrupting it or creating a device. Final logs/full captures: `/tmp/widgets-box-demo-native-20261212/{android-complete,ios-verified}` and matching `.log` files. Workspace analyzer found no issues; formatting checked206 files with zero changes; diff whitespace check passed. Focused source review found no blocking issue. GitHub Quality is checked separately for the delivered commit.

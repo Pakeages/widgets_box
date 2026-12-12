@@ -72,8 +72,12 @@ Future<void> until(
   expect(condition(), isTrue, reason: reason);
 }
 
-Future<void> visibleTap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
+Future<void> visibleTap(
+  WidgetTester tester,
+  Finder finder, {
+  double alignment = 0,
+}) async {
+  await Scrollable.ensureVisible(tester.element(finder), alignment: alignment);
   await tester.pump(const Duration(milliseconds: 300));
   await until(
     tester,
