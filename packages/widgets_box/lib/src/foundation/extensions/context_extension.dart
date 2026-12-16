@@ -43,14 +43,13 @@ extension WBCaseExtension on String {
 
 extension WBViewportExtension on BuildContext {
   bool get isLandscape =>
-      MediaQuery.of(this).orientation == Orientation.landscape;
+      MediaQuery.orientationOf(this) == Orientation.landscape;
 
-  bool get isPortrait =>
-      MediaQuery.of(this).orientation == Orientation.portrait;
+  bool get isPortrait => MediaQuery.orientationOf(this) == Orientation.portrait;
 
   /// True on tablet-class devices (shortest side ≥ 600dp), the common
   /// breakpoint every app hand-rolls for phone/tablet layout switching.
-  bool get isTablet => MediaQuery.of(this).size.shortestSide >= 600;
+  bool get isTablet => MediaQuery.sizeOf(this).shortestSide >= 600;
 }
 
 /// Locale helpers. [isArabic] mirrors the check every app re-implements; it
@@ -63,9 +62,9 @@ extension WBLocaleExtension on BuildContext {
 
 /// `MediaQuery` shortcuts for the values apps read most often.
 extension WBMediaQueryExtension on BuildContext {
-  double get width => MediaQuery.sizeOf(this).width;
+  double get width => MediaQuery.widthOf(this);
 
-  double get height => MediaQuery.sizeOf(this).height;
+  double get height => MediaQuery.heightOf(this);
 
   /// Safe-area inset at the top (status bar / notch).
   double get topPadding => MediaQuery.viewPaddingOf(this).top;
